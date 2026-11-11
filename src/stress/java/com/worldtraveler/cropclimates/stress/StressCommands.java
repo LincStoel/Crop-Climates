@@ -184,6 +184,18 @@ public final class StressCommands {
                     o.addProperty("members", room.memberCount());
                     o.addProperty("humidity", room.humidity(level));
                     o.addProperty("base", room.baseHumidity(level));
+                    // What the hygrometer report shows: scanned sources, and Create fans blowing in right now.
+                    JsonObject sources = new JsonObject();
+                    for (com.worldtraveler.cropclimates.climate.EnclosureHumidity.Effect effect
+                            : com.worldtraveler.cropclimates.climate.EnclosureHumidity.Effect.values()) {
+                        sources.addProperty(effect.name(), room.sourceCount(effect));
+                    }
+                    o.add("sources", sources);
+                    int[] fans = room.activeFans(level);
+                    o.addProperty("mistingFans", fans[0]);
+                    o.addProperty("dryingFans", fans[1]);
+                    o.addProperty("fanWeight", room.fanWeight(level));
+                    o.addProperty("lastScan", ((com.worldtraveler.cropclimates.stress.mixin.RoomAccessor) (Object) room).cc$lastScan());
                 }
                 arr.add(o);
             }

@@ -12,7 +12,15 @@ public final class EnclosureHumidity {
     private EnclosureHumidity() {
     }
 
-    public enum Effect { NONE, WATER, LAVA, DESICCANT, HUMIDIFIER }
+    /**
+     * {@code FAN} is a Create encased fan: it weighs nothing when scanned,
+     * since its weight depends on its speed and what it blows through, both
+     * of which change without a block change - see {@link #fanWeight}.
+     */
+    public enum Effect { NONE, WATER, LAVA, DESICCANT, HUMIDIFIER, FAN }
+
+    /** Create's top rotation speed: a fan turning this fast blows at full strength. */
+    public static final float FAN_FULL_SPEED = 256.0F;
 
     /** Fixed ratios: water/humidifier +1, desiccant -1, lava -3 (3x water's magnitude). */
     public static int weightOf(Effect effect) {
@@ -20,15 +28,24 @@ public final class EnclosureHumidity {
             case WATER, HUMIDIFIER -> 1;
             case DESICCANT -> -1;
             case LAVA -> -3;
-            case NONE -> 0;
+            case NONE, FAN -> 0;
         };
+    }
+
+    /**
+     * A fan's weight: {@code fullWeight} scaled linearly by its speed (either
+     * direction) up to {@link #FAN_FULL_SPEED}. Pass a negative
+     * {@code fullWeight} for a drying fan.
+     */
+    public static double fanWeight(float speed, double fullWeight) {
+        return fullWeight * Math.min(Math.abs(speed) / FAN_FULL_SPEED, 1.0F);
     }
 
     /**
      * {@code clamp(biomeHumidity + k * netWeight / roomSize, 0.0, 1.0)}. A
      * larger room dilutes the same net weight into a smaller shift.
      */
-    public static double compute(double biomeHumidity, int netWeight, int roomSize, double k) {
+    public static double compute(double biomeHumidity, double netWeight, int roomSize, double k) {
         double density = roomSize > 0 ? k * netWeight / roomSize : 0.0;
         return Math.max(0.0, Math.min(1.0, biomeHumidity + density));
     }

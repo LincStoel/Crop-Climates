@@ -50,3 +50,10 @@ type = "optional"
 versionRange = "[15,)"
 ordering = "NONE"
 side = "BOTH"
+
+[[dependencies.crop_climates]]
+modId = "create"
+type = "optional"
+versionRange = "[6.0,)"
+ordering = "NONE"
+side = "BOTH"

@@ -10,6 +10,7 @@ import com.mojang.logging.LogUtils;
 import com.worldtraveler.cropclimates.CropClimatesConfig;
 import com.worldtraveler.cropclimates.CropClimatesTags;
 import com.worldtraveler.cropclimates.climate.EnclosureHumidity;
+import com.worldtraveler.cropclimates.compat.create.CreateFans;
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -18,6 +19,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.FluidState;
 import org.slf4j.Logger;
 
@@ -152,7 +154,10 @@ final class WorldCells implements RoomScan.Steps, RoomScan.Cells {
     /**
      * Water/humidifier raise humidity, lava/desiccant lower it. A cell only
      * matches one case; a waterlogged desiccant or humidifier scores as water
-     * since the fluid check runs first.
+     * since the fluid check runs first. A desiccant that can be lit - a
+     * campfire - only dries while it is. A Create fan is only noted here - its
+     * weight is read live by {@link Room#humidity}, since its speed changes
+     * without a block change.
      */
     @Override
     public EnclosureHumidity.Effect effect(BlockPos pos) {
@@ -164,13 +169,22 @@ final class WorldCells implements RoomScan.Steps, RoomScan.Cells {
         if (fluid.is(FluidTags.LAVA)) {
             return EnclosureHumidity.Effect.LAVA;
         }
-        if (state.is(CropClimatesTags.DESICCANT)) {
+        if (state.is(CropClimatesTags.DESICCANT) && state.getOptionalValue(BlockStateProperties.LIT).orElse(true)) {
             return EnclosureHumidity.Effect.DESICCANT;
         }
         if (state.is(CropClimatesTags.HUMIDIFIER)) {
             return EnclosureHumidity.Effect.HUMIDIFIER;
         }
+        if (CreateFans.isFan(level, pos, state)) {
+            return EnclosureHumidity.Effect.FAN;
+        }
         return EnclosureHumidity.Effect.NONE;
+    }
+
+    /** Free without Create: {@link CreateFans#isFan} bails before reading the block. */
+    @Override
+    public boolean isWallFan(BlockPos pos) {
+        return CreateFans.isFan(level, pos);
     }
 
     @Override

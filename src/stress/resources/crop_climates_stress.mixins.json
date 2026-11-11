@@ -13,6 +13,7 @@
     "GrowthGovernorMixin",
     "HygrometerEntityMixin",
     "RegressionMixin",
+    "RoomAccessor",
     "RoomScanMixin"
   ],
   "client": [

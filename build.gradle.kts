@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "com.worldtraveler.cropclimates"
-version = "1.0.0"
+version = "1.1.0"
 
 base {
     archivesName = "crop_climates"
@@ -26,6 +26,11 @@ val coldSweatJar = providers.gradleProperty("coldSweatJar")
 // compat.jade.CropClimatesJadePlugin - so it is compileOnly, like Cold Sweat.
 val jadeJar = providers.gradleProperty("jadeJar")
     .orElse("libs/Jade-1.21.1-NeoForge-15.10.6.jar")
+
+// Create is optional too: only compat.create.CreateFanReader names its
+// classes, and nothing touches that unless Create is loaded.
+val createJar = providers.gradleProperty("createJar")
+    .orElse("libs/create-1.21.1-6.0.10.jar")
 
 // Dev-only stress harness (see tools/stress/README.md): a second mod that the
 // stress runs load alongside crop_climates. It is never part of the jar.
@@ -81,6 +86,7 @@ neoForge {
 dependencies {
     compileOnly(files(coldSweatJar.get()))
     compileOnly(files(jadeJar.get()))
+    compileOnly(files(createJar.get()))
 
     "stressImplementation"(sourceSets.main.get().output)
     "stressCompileOnly"(files(coldSweatJar.get()))

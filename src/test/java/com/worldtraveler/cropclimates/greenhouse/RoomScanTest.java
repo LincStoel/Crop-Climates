@@ -8,6 +8,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.function.Predicate;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -91,6 +92,48 @@ class RoomScanTest {
         for (BlockPos wall : solid) {
             assertFalse(scan.interior().contains(wall.asLong()));
         }
+    }
+
+    @Test
+    void wallFanBesideACellThatDoesNotSpreadIsFoundOnce() {
+        Set<BlockPos> solid = sealedRoom(3, 4);
+        BlockPos fan = new BlockPos(-3, 1, 0);
+        BlockPos water = new BlockPos(-2, 1, 0);
+        // Water is open but stops the spread, so nothing ever steps into the fan
+        // from it; the fan's other neighbours are wall.
+        RoomScan.Steps steps = (from, inDir, to, outDir) -> !solid.contains(from) && !from.equals(water)
+                && !to.equals(fan);
+        RoomScan.Cells base = cells(solid, p -> false);
+        RoomScan.Cells cells = new RoomScan.Cells() {
+            @Override
+            public boolean isLoaded(BlockPos pos) {
+                return true;
+            }
+
+            @Override
+            public boolean isOpen(BlockPos pos) {
+                return base.isOpen(pos);
+            }
+
+            @Override
+            public boolean seesSky(BlockPos pos) {
+                return false;
+            }
+
+            @Override
+            public EnclosureHumidity.Effect effect(BlockPos pos) {
+                return pos.equals(fan) ? EnclosureHumidity.Effect.FAN : EnclosureHumidity.Effect.NONE;
+            }
+
+            @Override
+            public boolean isWallFan(BlockPos pos) {
+                return pos.equals(fan);
+            }
+        };
+        RoomScan scan = new RoomScan(ORIGIN, steps, cells, LIMITS);
+        assertEquals(RoomScan.Status.ENCLOSED, run(scan));
+        assertArrayEquals(new long[]{fan.asLong()}, scan.fans());
+        assertEquals(1, scan.tally().count(EnclosureHumidity.Effect.FAN));
     }
 
     @Test

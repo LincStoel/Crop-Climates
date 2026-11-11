@@ -1,5 +1,9 @@
 """Prepares run-stress/server and run-stress/client (idempotent).
 
+    python tools/stress/setup.py               # as before
+    python tools/stress/setup.py --create      # also adds Create, for humidity_check.py fans
+    python tools/stress/setup.py --no-create   # takes it out again
+
 Copies the runtime mods from run/mods (Cold Sweat, spark, Jade), writes a flat
 stress world's server.properties with RCON bound to 127.0.0.1 and a random
 password, accepts the EULA for this local dev server, and writes client
@@ -15,6 +19,8 @@ SRC_MODS = ROOT / "run" / "mods"
 SERVER = ROOT / "run-stress" / "server"
 CLIENT = ROOT / "run-stress" / "client"
 WANTED = ("ColdSweat", "spark", "Jade")
+# Create (it bundles Flywheel, Ponder and Registrate), from run/mods or the compile jar in libs/.
+CREATE_JARS = sorted(SRC_MODS.glob("create-*.jar")) or sorted((ROOT / "libs").glob("create-*.jar"))
 
 FLAT = ('{"layers":[{"block":"minecraft:bedrock","height":1},{"block":"minecraft:stone","height":124},'
         '{"block":"minecraft:dirt","height":3},{"block":"minecraft:grass_block","height":1}],'
@@ -30,11 +36,30 @@ def copy_mods(dest):
                 shutil.copy2(jar, target)
 
 
+def create_mods(dest, wanted):
+    """Adds (--create) or removes (--no-create) Create, for humidity_check.py's fan checks. Off by
+    default: the earlier scenario baselines ran without it, and it changes tick costs."""
+    present = list((dest / "mods").glob("create-*.jar"))
+    if wanted:
+        for jar in CREATE_JARS:
+            target = dest / "mods" / jar.name
+            if not target.exists():
+                shutil.copy2(jar, target)
+    else:
+        for jar in present:
+            jar.unlink()
+
+
 def main():
     SERVER.mkdir(parents=True, exist_ok=True)
     CLIENT.mkdir(parents=True, exist_ok=True)
     copy_mods(SERVER)
     copy_mods(CLIENT)
+    if "--create" in sys.argv or "--no-create" in sys.argv:
+        if "--create" in sys.argv and not CREATE_JARS:
+            sys.exit(f"no create-*.jar in {ROOT / 'libs'} or {SRC_MODS}")
+        for dest in (SERVER, CLIENT):
+            create_mods(dest, "--create" in sys.argv)
     (SERVER / "eula.txt").write_text("eula=true\n", encoding="utf-8")
     props = SERVER / "server.properties"
     if not props.exists() or "--reset" in sys.argv:

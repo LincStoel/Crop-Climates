@@ -62,6 +62,7 @@
   "report.crop_climates.hygrometer.base": "Base humidity %s",
   "report.crop_climates.hygrometer.size": "Size %s blocks",
   "report.crop_climates.hygrometer.sources": "Water %s   Humidifiers %s   Desiccants %s   Lava %s",
+  "report.crop_climates.hygrometer.fans": "Misting fans %s   Drying fans %s",
 
   "jade.crop_climates.humidity": "Humidity %s (%s)",
   "jade.crop_climates.greenhouse": "greenhouse",

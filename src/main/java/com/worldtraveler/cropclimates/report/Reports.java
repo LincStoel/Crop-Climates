@@ -195,6 +195,10 @@ public final class Reports {
                     ClimateReport.value(room.sourceCount(EnclosureHumidity.Effect.HUMIDIFIER)),
                     ClimateReport.value(room.sourceCount(EnclosureHumidity.Effect.DESICCANT)),
                     ClimateReport.value(room.sourceCount(EnclosureHumidity.Effect.LAVA)));
+            if (room.sourceCount(EnclosureHumidity.Effect.FAN) > 0) {
+                int[] fans = room.activeFans(level);
+                report.row("hygrometer.fans", ClimateReport.value(fans[0]), ClimateReport.value(fans[1]));
+            }
         }
         return report;
     }

@@ -21,6 +21,17 @@ class EnclosureHumidityTest {
     }
 
     @Test
+    void fanWeightScalesWithSpeedEitherWay() {
+        assertEquals(0, EnclosureHumidity.weightOf(EnclosureHumidity.Effect.FAN));
+        assertEquals(10.0, EnclosureHumidity.fanWeight(256.0F, 10.0), DELTA);
+        assertEquals(2.5, EnclosureHumidity.fanWeight(-64.0F, 10.0), DELTA);
+        assertEquals(-5.0, EnclosureHumidity.fanWeight(128.0F, -10.0), DELTA);
+        assertEquals(0.0, EnclosureHumidity.fanWeight(0.0F, 10.0), DELTA);
+        // Past Create's top speed (a raised config cap) the fan stays at full strength.
+        assertEquals(10.0, EnclosureHumidity.fanWeight(512.0F, 10.0), DELTA);
+    }
+
+    @Test
     void zeroNetWeightLeavesBiomeHumidityUnchanged() {
         assertEquals(0.42, EnclosureHumidity.compute(0.42, 0, 20, 3.0), DELTA);
     }

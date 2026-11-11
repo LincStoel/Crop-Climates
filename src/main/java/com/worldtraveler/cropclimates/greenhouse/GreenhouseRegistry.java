@@ -23,6 +23,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -292,15 +293,19 @@ public final class GreenhouseRegistry extends SavedData {
      * either class moves no wall: planting, harvesting, cane or kelp growing,
      * grass spreading onto dirt. A crop growing a stage or a furnace lighting
      * changes nothing either. What does count: a change of fluid, a humidity
-     * source appearing or going, a block Cold Sweat's spread lists name, and
-     * any change of collision shape (a door opening, a melon appearing).
+     * source appearing, going, or going out (a campfire), a block Cold
+     * Sweat's spread lists name, and any change of collision shape (a door
+     * opening, a melon appearing).
      */
     private static boolean matters(BlockState oldState, BlockState newState) {
         if (!oldState.getFluidState().getType().isSame(newState.getFluidState().getType())) {
             return true;
         }
         boolean sameBlock = oldState.getBlock() == newState.getBlock();
-        if (!sameBlock && (isSource(oldState) || isSource(newState))) {
+        // A campfire going out or being lit stays the same block and shape.
+        if ((!sameBlock || !oldState.getOptionalValue(BlockStateProperties.LIT)
+                .equals(newState.getOptionalValue(BlockStateProperties.LIT)))
+                && (isSource(oldState) || isSource(newState))) {
             return true;
         }
         VoxelShape oldShape;
@@ -612,11 +617,20 @@ public final class GreenhouseRegistry extends SavedData {
             changed = true;
         }
         LongOpenHashSet previousCells = room.interior;
+        int[] previousBounds = room.bounds;
         changed |= room.update(scan, anchor.id, now);
 
-        // Any other greenhouse this scan now overlaps (a wall came down
-        // between two rooms) merges into this one.
-        Set<Room> absorbed = reindex(room, previousCells);
+        // Any other greenhouse whose anchor this scan now reaches (a wall came
+        // down between two rooms) merges into this one. Merely sharing cells
+        // is not enough: two rooms either side of one wall can both count
+        // some of its cells, and merging on that would have them absorb each
+        // other in turn, forever.
+        List<Room> absorbed = new ArrayList<>();
+        for (Room other : rooms.values()) {
+            if (other != room && room.interior.contains(other.anchorPos.asLong())) {
+                absorbed.add(other);
+            }
+        }
         changed |= !absorbed.isEmpty();
         for (Room other : absorbed) {
             rooms.remove(other.id);
@@ -631,6 +645,7 @@ public final class GreenhouseRegistry extends SavedData {
             }
             other.members.clear();
         }
+        reindex(room, previousCells, previousBounds);
 
         // Members that are no longer inside leave; hygrometers that are inside join.
         for (UUID memberId : List.copyOf(room.members)) {
@@ -646,7 +661,10 @@ public final class GreenhouseRegistry extends SavedData {
             }
         }
         for (Probe probe : probes.values()) {
-            if (probe.room != room && room.interior.contains(probe.pos.asLong())) {
+            // One still inside its own greenhouse stays there - it hangs in a
+            // cell both rooms share, and taking it would only be taken back.
+            if (probe.room != room && room.interior.contains(probe.pos.asLong())
+                    && (probe.room == null || !probe.room.interior.contains(probe.pos.asLong()))) {
                 if (probe.room != null) {
                     probe.room.members.remove(probe.id);
                 }
@@ -662,8 +680,9 @@ public final class GreenhouseRegistry extends SavedData {
 
     /**
      * Brings the cell index in line with a room's new interior by difference,
-     * so rescanning an unchanged room costs lookups only. Returns the other
-     * rooms whose cells it now covers.
+     * so rescanning an unchanged room costs lookups only. A cell another
+     * greenhouse already holds - one in the wall they share - stays with it,
+     * so neither room's rescan moves it.
      *
      * <p>Removing every cell and putting them back in the new set's hash
      * order made fastutil's linear probing cluster - about 350 ms for one
@@ -671,32 +690,57 @@ public final class GreenhouseRegistry extends SavedData {
      * reason: inserting in another table's hash order into a table that
      * grows as it goes clusters just as badly.
      */
-    private Set<Room> reindex(Room room, LongOpenHashSet previousCells) {
+    private void reindex(Room room, LongOpenHashSet previousCells, int[] previousBounds) {
         if (previousCells != room.interior) {
+            List<Room> neighbours = null;
             for (LongIterator it = previousCells.iterator(); it.hasNext(); ) {
                 long cell = it.nextLong();
                 if (!room.interior.contains(cell) && cellIndex.get(cell) == room) {
-                    cellIndex.remove(cell);
+                    if (neighbours == null) {
+                        neighbours = neighbours(room, previousBounds);
+                    }
+                    release(cell, neighbours);
                 }
             }
         }
         int missing = 0;
         for (LongIterator it = room.interior.iterator(); it.hasNext(); ) {
-            if (cellIndex.get(it.nextLong()) != room) {
+            if (!cellIndex.containsKey(it.nextLong())) {
                 missing++;
             }
         }
-        Set<Room> absorbed = new HashSet<>();
         if (missing > 0) {
             cellIndex.ensureCapacity(cellIndex.size() + missing);
             for (LongIterator it = room.interior.iterator(); it.hasNext(); ) {
-                Room previous = cellIndex.put(it.nextLong(), room);
-                if (previous != null && previous != room) {
-                    absorbed.add(previous);
-                }
+                cellIndex.putIfAbsent(it.nextLong(), room);
             }
         }
-        return absorbed;
+    }
+
+    /** The other greenhouses whose walls-included bounds touch {@code bounds} - the only ones that can share its cells. */
+    private List<Room> neighbours(Room room, int[] bounds) {
+        List<Room> found = new ArrayList<>(2);
+        for (Room other : rooms.values()) {
+            int[] b = other.bounds;
+            if (other != room
+                    && b[0] <= bounds[3] && b[3] >= bounds[0]
+                    && b[1] <= bounds[4] && b[4] >= bounds[1]
+                    && b[2] <= bounds[5] && b[5] >= bounds[2]) {
+                found.add(other);
+            }
+        }
+        return found;
+    }
+
+    /** Takes a cell out of the index, or hands it to a neighbour that shares it. */
+    private void release(long cell, List<Room> neighbours) {
+        for (Room other : neighbours) {
+            if (other.interior.contains(cell)) {
+                cellIndex.put(cell, other);
+                return;
+            }
+        }
+        cellIndex.remove(cell);
     }
 
     private void join(Probe probe, Room room) {
@@ -772,11 +816,13 @@ public final class GreenhouseRegistry extends SavedData {
         room.members.clear();
     }
 
+    /** Takes a room that is no longer in {@link #rooms} out of the index; cells it shared pass to its neighbour. */
     private void unindex(Room room) {
+        List<Room> neighbours = neighbours(room, room.bounds);
         for (LongIterator it = room.interior.iterator(); it.hasNext(); ) {
             long cell = it.nextLong();
             if (cellIndex.get(cell) == room) {
-                cellIndex.remove(cell);
+                release(cell, neighbours);
             }
         }
     }

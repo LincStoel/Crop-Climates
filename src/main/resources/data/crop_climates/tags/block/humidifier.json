@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "minecraft:wet_sponge"
+    "minecraft:wet_sponge",
+    "minecraft:water_cauldron"
   ]
 }

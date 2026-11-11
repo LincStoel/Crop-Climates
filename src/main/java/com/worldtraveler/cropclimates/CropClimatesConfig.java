@@ -76,6 +76,9 @@ public final class CropClimatesConfig {
     public static final ModConfigSpec.IntValue GREENHOUSE_UNSEALED_RETRY_INTERVAL;
     public static final ModConfigSpec.IntValue GREENHOUSE_CHANGE_DELAY;
     public static final ModConfigSpec.DoubleValue HUMIDITY_BLOCK_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue CREATE_SPLASHING_FAN_WEIGHT;
+    public static final ModConfigSpec.DoubleValue CREATE_BLASTING_FAN_WEIGHT;
+    public static final ModConfigSpec.DoubleValue CREATE_SMOKING_FAN_WEIGHT;
 
     public static final ModConfigSpec.DoubleValue GREENHOUSE_DRIP_HUMIDITY;
     public static final ModConfigSpec.DoubleValue GREENHOUSE_DRIP_RATE;
@@ -229,6 +232,20 @@ public final class CropClimatesConfig {
                         "the room's interior size (walls not counted) and adding to biome humidity. " +
                         "Water/humidifier +1, desiccant -1, lava -3. Sources in the walls still count.")
                 .defineInRange("humidityBlockMultiplier", 4.0, 0.0, 100.0);
+        CREATE_SPLASHING_FAN_WEIGHT = builder
+                .comment("With Create installed: how many humidifiers an encased fan blowing through water (splashing) " +
+                        "counts as at full speed (256 RPM), scaled down linearly with its speed. It counts while its " +
+                        "splashing air crosses the greenhouse - from inside it or from its wall - pushing or pulling.")
+                .defineInRange("createSplashingFanWeight", 10.0, 0.0, 1000.0);
+        CREATE_BLASTING_FAN_WEIGHT = builder
+                .comment("With Create installed: how many desiccants an encased fan blowing through lava (blasting) " +
+                        "counts as at full speed (256 RPM), scaled down linearly with its speed, the same way.")
+                .defineInRange("createBlastingFanWeight", 10.0, 0.0, 1000.0);
+        CREATE_SMOKING_FAN_WEIGHT = builder
+                .comment("With Create installed: how many desiccants an encased fan blowing through fire or a lit " +
+                        "campfire (smoking) counts as at full speed (256 RPM), scaled down linearly with its speed, " +
+                        "the same way. Half a blasting fan by default.")
+                .defineInRange("createSmokingFanWeight", 5.0, 0.0, 1000.0);
         GREENHOUSE_DRIP_HUMIDITY = builder
                 .comment("Humidity at/above which water drips from a greenhouse's ceiling.")
                 .defineInRange("greenhouseDripHumidity", 0.9, 0.0, 1.0);

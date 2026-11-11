@@ -1,6 +1,7 @@
 package com.worldtraveler.cropclimates.greenhouse;
 
 import com.worldtraveler.cropclimates.climate.EnclosureHumidity;
+import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -56,6 +57,15 @@ public final class RoomScan {
 
         /** What the cell does to the room's humidity. */
         EnclosureHumidity.Effect effect(BlockPos pos);
+
+        /**
+         * Whether a cell the scan cannot step into - the room's wall - is a
+         * Create fan. Its air can still blow into the room, but the scan
+         * never visits it, so {@link #effect} never sees it.
+         */
+        default boolean isWallFan(BlockPos pos) {
+            return false;
+        }
     }
 
     public record Limits(int maxInterior, int minInterior) {
@@ -73,6 +83,9 @@ public final class RoomScan {
     private final LongOpenHashSet seen = new LongOpenHashSet();
     private final LongOpenHashSet interior = new LongOpenHashSet();
     private final WeightTally tally = new WeightTally();
+    private final LongArrayList fans = new LongArrayList();
+    /** {@link #fans} as a set: a wall fan touches several interior cells, and is found from each. */
+    private final LongOpenHashSet fanSet = new LongOpenHashSet();
 
     private int visited;
     private int minX, minY, minZ, maxX, maxY, maxZ;
@@ -106,7 +119,14 @@ public final class RoomScan {
                 return finish(Status.UNLOADED);
             }
             visited++;
-            tally.add(cells.effect(pos));
+            EnclosureHumidity.Effect effect = cells.effect(pos);
+            if (effect != EnclosureHumidity.Effect.FAN) {
+                tally.add(effect);
+            } else if (fanSet.add(pos.asLong())) {
+                // Not already found from a neighbour that could not step into it.
+                tally.add(effect);
+                fans.add(pos.asLong());
+            }
             if (cells.isOpen(pos) && cells.seesSky(pos)) {
                 return finish(Status.LEAKED);
             }
@@ -132,6 +152,11 @@ public final class RoomScan {
                         queue.add(next);
                         arrivedFrom.add(dir);
                     }
+                } else if (!known && cells.isWallFan(next) && fanSet.add(next.asLong())) {
+                    // A fan in the wall beside a cell that does not spread
+                    // (water, with Cold Sweat's defaults) is never visited.
+                    fans.add(next.asLong());
+                    tally.add(EnclosureHumidity.Effect.FAN);
                 }
             }
 
@@ -181,6 +206,11 @@ public final class RoomScan {
 
     public WeightTally tally() {
         return tally;
+    }
+
+    /** Every visited {@link EnclosureHumidity.Effect#FAN} cell, packed, in visit order. */
+    public long[] fans() {
+        return fans.toLongArray();
     }
 
     /** Whether {@code pos} lies within one block of anything reached so far. */

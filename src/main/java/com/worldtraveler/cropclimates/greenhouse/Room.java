@@ -3,6 +3,7 @@ package com.worldtraveler.cropclimates.greenhouse;
 import com.worldtraveler.cropclimates.CropClimatesConfig;
 import com.worldtraveler.cropclimates.climate.BiomeMoisture;
 import com.worldtraveler.cropclimates.climate.EnclosureHumidity;
+import com.worldtraveler.cropclimates.compat.create.CreateFans;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -25,8 +26,8 @@ import java.util.UUID;
  * <p>Humidity starts from the biome <em>at the anchor hygrometer</em>, even
  * when the room crosses a biome border, then shifts by the room's net source
  * weight diluted over its interior (air and plants - not walls, and not water
- * with Cold Sweat's default config, though water is still weighed).
- * Rain never reaches it.
+ * with Cold Sweat's default config, though water is still weighed), plus
+ * whatever its Create fans blow in right now. Rain never reaches it.
  */
 public final class Room {
 
@@ -38,7 +39,12 @@ public final class Room {
     int[] bounds = new int[6];
     int netWeight;
     final int[] sourceCounts = new int[EnclosureHumidity.Effect.values().length];
+    /** Create fans the scan found, packed - weighed live, not at scan time. */
+    long[] fans = new long[0];
     long lastScan;
+    /** Game tick {@link #fanWeight} was summed on - every crop in the room reads it each tick. */
+    private long fanTick = Long.MIN_VALUE;
+    private double fanWeight;
     /** {@link #interior} as an array, for picking random cells; rebuilt lazily after each scan. */
     private long[] cellArray;
 
@@ -54,13 +60,16 @@ public final class Room {
         for (EnclosureHumidity.Effect effect : EnclosureHumidity.Effect.values()) {
             changed |= sourceCounts[effect.ordinal()] != tally.count(effect);
         }
-        changed = changed || !interior.equals(scan.interior());
+        long[] scannedFans = scan.fans();
+        changed = changed || !Arrays.equals(fans, scannedFans) || !interior.equals(scan.interior());
         this.anchor = anchor;
         this.anchorPos = scan.origin();
         this.interior = scan.interior();
         this.cellArray = null;
         this.bounds = scan.bounds();
         this.netWeight = scan.tally().net();
+        this.fans = scannedFans;
+        this.fanTick = Long.MIN_VALUE;
         for (EnclosureHumidity.Effect effect : EnclosureHumidity.Effect.values()) {
             sourceCounts[effect.ordinal()] = scan.tally().count(effect);
         }
@@ -74,8 +83,39 @@ public final class Room {
     }
 
     public double humidity(Level level) {
-        return EnclosureHumidity.compute(baseHumidity(level), netWeight, interior.size(),
+        return EnclosureHumidity.compute(baseHumidity(level), netWeight + fanWeight(level), interior.size(),
                 CropClimatesConfig.HUMIDITY_BLOCK_MULTIPLIER.get());
+    }
+
+    /** The summed weight of this room's Create fans this tick: speed and catalyst can change at any time. */
+    public double fanWeight(Level level) {
+        if (fans.length == 0) {
+            return 0.0;
+        }
+        long now = level.getGameTime();
+        if (now != fanTick) {
+            double sum = 0.0;
+            for (long fan : fans) {
+                sum += CreateFans.weight(level, fan, this::containsCell);
+            }
+            fanWeight = sum;
+            fanTick = now;
+        }
+        return fanWeight;
+    }
+
+    /** How many of this room's fans humidify ([0]) and dry ([1]) it right now, for the hygrometer report. */
+    public int[] activeFans(Level level) {
+        int[] counts = new int[2];
+        for (long fan : fans) {
+            double weight = CreateFans.weight(level, fan, this::containsCell);
+            if (weight > 0.0) {
+                counts[0]++;
+            } else if (weight < 0.0) {
+                counts[1]++;
+            }
+        }
+        return counts;
     }
 
     /** A uniformly random interior cell, packed with {@link BlockPos#asLong}. */
@@ -122,6 +162,7 @@ public final class Room {
         tag.putIntArray("Bounds", bounds);
         tag.putInt("NetWeight", netWeight);
         tag.putIntArray("Sources", sourceCounts);
+        tag.putLongArray("Fans", fans);
         tag.putLong("LastScan", lastScan);
         return tag;
     }
@@ -139,6 +180,7 @@ public final class Room {
         room.netWeight = tag.getInt("NetWeight");
         int[] sources = tag.getIntArray("Sources");
         System.arraycopy(sources, 0, room.sourceCounts, 0, Math.min(sources.length, room.sourceCounts.length));
+        room.fans = tag.getLongArray("Fans");
         room.lastScan = tag.getLong("LastScan");
         return room;
     }
