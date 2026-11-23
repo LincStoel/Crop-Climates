@@ -32,6 +32,7 @@ import net.minecraft.world.level.block.NetherWartBlock;
 import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.StemBlock;
 import net.minecraft.world.level.block.SweetBerryBushBlock;
+import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -116,7 +117,11 @@ public final class CropClimatesCommand {
         return missing.values().stream().mapToInt(List::size).sum();
     }
 
-    /** Staged crops, saplings and bone-mealable bush plants - what a pack author would expect to have a band. */
+    /**
+     * Staged crops, saplings and bone-mealable bush plants that tick - what a
+     * pack author would expect to have a band. The tick check drops decorative
+     * plants that never grow on their own, such as Overweight Farming's giants.
+     */
     private static boolean looksGrowable(Block block) {
         return block instanceof CropBlock
                 || block instanceof StemBlock
@@ -124,7 +129,8 @@ public final class CropClimatesCommand {
                 || block instanceof SweetBerryBushBlock
                 || block instanceof CocoaBlock
                 || block instanceof NetherWartBlock
-                || (block instanceof BonemealableBlock && block instanceof BushBlock);
+                || (block instanceof BonemealableBlock && block instanceof BushBlock
+                && block.getStateDefinition().getPossibleStates().stream().anyMatch(BlockState::isRandomlyTicking));
     }
 
     private static int status(CommandContext<CommandSourceStack> context) {

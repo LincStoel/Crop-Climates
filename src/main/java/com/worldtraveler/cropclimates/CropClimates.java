@@ -35,6 +35,7 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.config.ModConfigEvent;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
@@ -113,6 +114,9 @@ public final class CropClimates {
         CREATIVE_TABS.register(modBus);
         modBus.addListener(RegisterPayloadHandlersEvent.class, this::registerPayloads);
         modBus.addListener(BuildCreativeModeTabContentsEvent.class, this::addToCreativeTab);
+        // Queued work runs after every mod's (parallel) common setup, so after
+        // Cold Sweat's registerDefaults() has cleared and refilled its rules.
+        modBus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(Greenhouses::registerSpreadRules));
 
         NeoForge.EVENT_BUS.addListener(AddReloadListenerEvent.class, this::addReloadListeners);
         NeoForge.EVENT_BUS.addListener(CropGrowEvent.Pre.class, CropGrowHandlers::onPre);

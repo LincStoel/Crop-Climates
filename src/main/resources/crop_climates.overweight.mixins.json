@@ -1,0 +1,14 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.worldtraveler.cropclimates.mixin.compat",
+  "plugin": "com.worldtraveler.cropclimates.mixin.compat.OverweightMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "OverweightGrowthManagerMixin",
+    "StrawHatMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

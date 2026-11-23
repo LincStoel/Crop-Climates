@@ -85,6 +85,8 @@ public final class CropClimatesConfig {
     public static final ModConfigSpec.DoubleValue GREENHOUSE_DUST_HUMIDITY;
     public static final ModConfigSpec.DoubleValue GREENHOUSE_DUST_RATE;
 
+    public static final ModConfigSpec.DoubleValue OVERWEIGHT_MIN_GROWTH;
+
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
 
@@ -260,6 +262,14 @@ public final class CropClimatesConfig {
                 .comment("Dust motes per second for every 100 interior cells of a greenhouse at/below the dust humidity, " +
                         "rising slowly from random spots on its floor. Only spawned with a player nearby.")
                 .defineInRange("greenhouseDustRate", 0.25, 0.0, 100.0);
+        builder.pop();
+
+        builder.push("compat");
+        OVERWEIGHT_MIN_GROWTH = builder
+                .comment("With Overweight Farming installed: a crop only turns into a giant when its growth multiplier " +
+                        "is at least this. 1.0 = only crops at or above vanilla speed (thriving); 0 = vanilla behaviour. " +
+                        "The straw hat's growth is climate-governed like a normal growth tick either way.")
+                .defineInRange("overweightMinGrowth", 1.0, 0.0, 10.0);
         builder.pop();
 
         SPEC = builder.build();

@@ -87,6 +87,20 @@ final class WorldCells implements RoomScan.Steps, RoomScan.Cells {
         }
     }
 
+    /**
+     * Adds our spread rules ahead of Cold Sweat's catch-all default. Call once
+     * Cold Sweat's own common setup has run - its {@code registerDefaults}
+     * clears the list. A failure only costs the rule, logged.
+     */
+    public static void registerSpreadRules() {
+        try {
+            SpreadRuleRegistry.registerFirst(new ClosedPanelSpreadRule());
+        } catch (RuntimeException | LinkageError ex) {
+            LOGGER.warn("crop_climates: could not register the seals_when_closed spread rule with Cold Sweat - "
+                    + "openable panels such as Macaw's Roofs attic roofs keep Cold Sweat's default shape test", ex);
+        }
+    }
+
     /** Called when a server stops: the next server (another singleplayer world) starts with greenhouses on. */
     static void reset() {
         available = true;

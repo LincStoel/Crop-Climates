@@ -1,0 +1,316 @@
+{
+  "values": [
+    {
+      "id": "mcwroofs:acacia_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:acacia_planks_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:andesite_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:bamboo_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:bamboo_mosaic_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:bamboo_planks_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:base_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:birch_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:birch_planks_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:black_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:black_concrete_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:black_terracotta_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:blackstone_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:blue_concrete_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:blue_terracotta_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:bricks_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:brown_concrete_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:brown_terracotta_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:cherry_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:cherry_planks_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:cobblestone_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:crimson_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:crimson_planks_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:cyan_concrete_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:cyan_terracotta_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:dark_oak_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:dark_oak_planks_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:dark_prismarine_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:deepslate_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:diorite_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:granite_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:grass_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:gray_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:gray_concrete_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:gray_terracotta_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:green_concrete_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:green_terracotta_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:jungle_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:jungle_planks_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:light_blue_concrete_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:light_blue_terracotta_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:light_gray_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:light_gray_concrete_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:light_gray_terracotta_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:lime_concrete_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:lime_terracotta_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:magenta_concrete_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:magenta_terracotta_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:mangrove_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:mangrove_planks_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:mud_brick_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:nether_bricks_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:oak_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:oak_planks_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:orange_concrete_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:orange_terracotta_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:pink_concrete_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:pink_terracotta_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:prismarine_brick_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:purple_concrete_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:purple_terracotta_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:red_concrete_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:red_nether_bricks_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:red_sandstone_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:red_terracotta_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:sandstone_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:spruce_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:spruce_planks_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:stone_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:stone_bricks_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:thatch_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:warped_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:warped_planks_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:white_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:white_concrete_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:white_terracotta_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:yellow_concrete_attic_roof",
+      "required": false
+    },
+    {
+      "id": "mcwroofs:yellow_terracotta_attic_roof",
+      "required": false
+    }
+  ]
+}

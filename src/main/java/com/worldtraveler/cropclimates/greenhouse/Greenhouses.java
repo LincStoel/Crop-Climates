@@ -64,6 +64,11 @@ public final class Greenhouses {
         }
     }
 
+    /** Our Cold Sweat spread rules; see {@link WorldCells#registerSpreadRules}. */
+    public static void registerSpreadRules() {
+        WorldCells.registerSpreadRules();
+    }
+
     public static void onLevelLoad(LevelEvent.Load event) {
         if (event.getLevel() instanceof ServerLevel level) {
             get(level);

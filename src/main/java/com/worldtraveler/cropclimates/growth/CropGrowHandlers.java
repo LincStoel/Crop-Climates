@@ -62,13 +62,19 @@ public final class CropGrowHandlers {
             if (ClimateBands.isRandomTickGoverned(event.getState().getBlock())) {
                 return;
             }
+            ServerLevel level = (ServerLevel) event.getLevel();
+            BlockPos pos = event.getPos();
+            // Another listener already replaced the plant this tick (Overweight
+            // Farming turns a crop into a giant from this same event). Forcing
+            // GROW now would let vanilla write the next crop stage over it.
+            if (level.getBlockState(pos) != event.getState()) {
+                return;
+            }
             if (forcing) {
                 // We are driving the extra tick ourselves - it must succeed.
                 event.setResult(CropGrowEvent.Pre.Result.GROW);
                 return;
             }
-            ServerLevel level = (ServerLevel) event.getLevel();
-            BlockPos pos = event.getPos();
             GrowthGovernor.GrowthReading reading = GrowthGovernor.read(level, pos, event.getState());
             if (reading == null || reading.total() >= 1.0) {
                 return;

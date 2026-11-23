@@ -68,6 +68,10 @@ WAN's Ancient Beasts
 
 With [Create](https://www.curseforge.com/minecraft/mc-mods/create) installed, an encased fan blowing through water into a greenhouse acts as a humidifier, and one blowing through lava (or, at half strength, through fire or a lit campfire) dries it out. Faster fans count for more (at 256 RPM a fan is worth 10 humidifiers or desiccants by default). The fan can sit inside the greenhouse or in its wall, as long as its processed air crosses the room.
 
+With [Overweight Farming](https://modrinth.com/mod/overweight-farming) installed, crops only turn into giants when they're thriving (growing at least at vanilla speed; tune with `overweightMinGrowth`), so a struggling crop in the wrong climate never does. The straw hat's growth boost is governed by climate too: it can't grow crops faster than their climate allows.
+
+With [Macaw's Roofs](https://modrinth.com/mod/macaws-roofs) installed, closed attic roofs seal a greenhouse (and hold Cold Sweat hearth air), and opening one lets the air out. Other openable panels can be added to the `crop_climates:seals_when_closed` block tag.
+
 ## Pairs well with a seasons mod
 
 Crop Climates takes its temperatures from Cold Sweat, so anything that changes Cold Sweat's temperatures changes how crops grow too. With a seasons mod that Cold Sweat supports, such as Serene Seasons, crops follow the seasons on their own: summer crops struggle through winter, cold-hardy crops take over, and greenhouses and hearths become a way to keep growing out of season.
@@ -95,3 +99,4 @@ Crop Climates is designed to stay out of the way. It was stress tested with fiel
 - Cold Sweat 2.4.3 or newer (required)
 - Jade 15+ (optional)
 - Create 6+ (optional)
+- Overweight Farming, Macaw's Roofs (optional)
