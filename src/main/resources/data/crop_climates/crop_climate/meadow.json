@@ -1,0 +1,41 @@
+{
+ "alpine_birch_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.27,
+   0.87
+  ],
+  "item": "meadow:alpine_birch_sapling",
+  "temperature": [
+   31,
+   85
+  ],
+  "tree": true
+ },
+ "pine_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.22,
+   1
+  ],
+  "item": "meadow:pine_sapling",
+  "temperature": [
+   7,
+   87
+  ],
+  "tree": true
+ },
+ "yellow_pine_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.22,
+   1
+  ],
+  "item": "meadow:yellow_pine_sapling",
+  "temperature": [
+   7,
+   87
+  ],
+  "tree": true
+ }
+}

@@ -1,0 +1,223 @@
+{
+ "cherry_plant": {
+  "hook": "randomTick",
+  "humidity": [
+   0.35,
+   0.88
+  ],
+  "item": "mysticsbiomes:cherries",
+  "temperature": [
+   28,
+   81
+  ],
+  "tree": false
+ },
+ "lavender_blossom_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.3,
+   0.8
+  ],
+  "item": "mysticsbiomes:lavender_blossom_sapling",
+  "temperature": [
+   45,
+   80
+  ],
+  "tree": true
+ },
+ "maple_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.27,
+   0.87
+  ],
+  "item": "mysticsbiomes:maple_sapling",
+  "temperature": [
+   31,
+   85
+  ],
+  "tree": true
+ },
+ "orange_maple_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.27,
+   0.87
+  ],
+  "item": "mysticsbiomes:orange_maple_sapling",
+  "temperature": [
+   31,
+   85
+  ],
+  "tree": true
+ },
+ "peach_plant": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.6
+  ],
+  "item": "mysticsbiomes:peach",
+  "temperature": [
+   70,
+   125
+  ],
+  "tree": false
+ },
+ "peach_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.6
+  ],
+  "item": "mysticsbiomes:peach_sapling",
+  "temperature": [
+   70,
+   125
+  ],
+  "tree": true
+ },
+ "pink_cherry_blossom_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.35,
+   0.88
+  ],
+  "item": "mysticsbiomes:pink_cherry_blossom_sapling",
+  "temperature": [
+   28,
+   81
+  ],
+  "tree": true
+ },
+ "saguaro_cactus": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "mysticsbiomes:saguaro_cactus",
+  "temperature": [
+   56,
+   126
+  ],
+  "tree": false
+ },
+ "spring_bamboo": {
+  "hook": "randomTick",
+  "humidity": [
+   0.35,
+   0.85
+  ],
+  "item": "mysticsbiomes:spring_bamboo",
+  "temperature": [
+   45,
+   80
+  ],
+  "tree": false
+ },
+ "spring_bamboo_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.35,
+   0.85
+  ],
+  "item": "mysticsbiomes:spring_bamboo",
+  "temperature": [
+   40,
+   85
+  ],
+  "tree": true
+ },
+ "strawberry_blossom_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.15,
+   0.6
+  ],
+  "item": "mysticsbiomes:strawberry_blossom_sapling",
+  "temperature": [
+   55,
+   92
+  ],
+  "tree": true
+ },
+ "strawberry_bush": {
+  "hook": "randomTick",
+  "humidity": [
+   0.3,
+   0.9
+  ],
+  "item": "mysticsbiomes:strawberry",
+  "temperature": [
+   10,
+   84
+  ],
+  "tree": false
+ },
+ "tropical_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.15,
+   1
+  ],
+  "item": "mysticsbiomes:tropical_sapling",
+  "temperature": [
+   50,
+   98
+  ],
+  "tree": true
+ },
+ "vanilla_orchid": {
+  "hook": "randomTick",
+  "humidity": [
+   0.15,
+   1
+  ],
+  "item": "mysticsbiomes:vanilla_beans",
+  "temperature": [
+   60,
+   98
+  ],
+  "tree": false
+ },
+ "vanilla_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.15,
+   1
+  ],
+  "item": "mysticsbiomes:vanilla_sapling",
+  "temperature": [
+   50,
+   98
+  ],
+  "tree": true
+ },
+ "white_cherry_blossom_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.35,
+   0.88
+  ],
+  "item": "mysticsbiomes:white_cherry_blossom_sapling",
+  "temperature": [
+   28,
+   81
+  ],
+  "tree": true
+ },
+ "yellow_maple_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.27,
+   0.87
+  ],
+  "item": "mysticsbiomes:yellow_maple_sapling",
+  "temperature": [
+   31,
+   85
+  ],
+  "tree": true
+ }
+}

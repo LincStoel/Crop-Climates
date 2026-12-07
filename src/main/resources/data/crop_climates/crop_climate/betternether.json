@@ -1,0 +1,423 @@
+{
+ "agave": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "betternether:agave",
+  "nether": true,
+  "temperature": [
+   105,
+   190
+  ],
+  "tree": false
+ },
+ "anchor_tree_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "betternether:anchor_tree_sapling",
+  "nether": true,
+  "temperature": [
+   120,
+   200
+  ],
+  "tree": true
+ },
+ "barrel_cactus": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "betternether:barrel_cactus",
+  "nether": true,
+  "temperature": [
+   105,
+   190
+  ],
+  "tree": false
+ },
+ "black_apple": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "betternether:black_apple_seed",
+  "nether": true,
+  "temperature": [
+   148,
+   168
+  ],
+  "tree": false
+ },
+ "black_apple_seed": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "betternether:black_apple_seed",
+  "nether": true,
+  "temperature": [
+   148,
+   168
+  ],
+  "tree": false
+ },
+ "bone_mushroom": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "betternether:bone_mushroom",
+  "nether": true,
+  "temperature": [
+   140,
+   160
+  ],
+  "tree": false
+ },
+ "eye_seed": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "betternether:eye_seed",
+  "nether": true,
+  "temperature": [
+   120,
+   200
+  ],
+  "tree": false
+ },
+ "feather_fern": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "betternether:feather_fern",
+  "nether": true,
+  "temperature": [
+   105,
+   190
+  ],
+  "tree": false
+ },
+ "giant_mold_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "betternether:giant_mold_sapling",
+  "nether": true,
+  "temperature": [
+   140,
+   160
+  ],
+  "tree": true
+ },
+ "gloomwisp_vine": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "betternether:gloomwisp_vine",
+  "nether": true,
+  "temperature": [
+   120,
+   200
+  ],
+  "tree": false
+ },
+ "gloomwood_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "betternether:gloomwood_sapling",
+  "nether": true,
+  "temperature": [
+   105,
+   190
+  ],
+  "tree": true
+ },
+ "golden_lumabus_seed": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "betternether:golden_lumabus_seed",
+  "nether": true,
+  "temperature": [
+   120,
+   200
+  ],
+  "tree": false
+ },
+ "ink_bush": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "betternether:ink_bush_seed",
+  "nether": true,
+  "temperature": [
+   148,
+   168
+  ],
+  "tree": false
+ },
+ "ink_bush_seed": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "betternether:ink_bush_seed",
+  "nether": true,
+  "temperature": [
+   148,
+   168
+  ],
+  "tree": false
+ },
+ "jellyfish_mushroom_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "betternether:jellyfish_mushroom_sapling",
+  "nether": true,
+  "temperature": [
+   140,
+   160
+  ],
+  "tree": true
+ },
+ "lucis_spore": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "betternether:lucis_spore",
+  "nether": true,
+  "temperature": [
+   140,
+   160
+  ],
+  "tree": false
+ },
+ "lumabus_seed": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "betternether:lumabus_seed",
+  "nether": true,
+  "temperature": [
+   120,
+   200
+  ],
+  "tree": false
+ },
+ "magma_flower": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "betternether:magma_flower",
+  "nether": true,
+  "temperature": [
+   105,
+   190
+  ],
+  "tree": false
+ },
+ "mushroom_fir_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "betternether:mushroom_fir_sapling",
+  "nether": true,
+  "temperature": [
+   140,
+   160
+  ],
+  "tree": true
+ },
+ "neon_equisetum": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "betternether:neon_equisetum",
+  "nether": true,
+  "temperature": [
+   120,
+   200
+  ],
+  "tree": false
+ },
+ "nether_cactus": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "betternether:nether_cactus",
+  "nether": true,
+  "temperature": [
+   120,
+   200
+  ],
+  "tree": false
+ },
+ "nether_reed_stem": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "betternether:nether_reed_stem",
+  "nether": true,
+  "temperature": [
+   140,
+   170
+  ],
+  "tree": false
+ },
+ "nether_sakura_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "betternether:nether_sakura_sapling",
+  "nether": true,
+  "temperature": [
+   120,
+   200
+  ],
+  "tree": true
+ },
+ "orange_mushroom": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "betternether:orange_mushroom",
+  "nether": true,
+  "temperature": [
+   140,
+   160
+  ],
+  "tree": false
+ },
+ "rubeus_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "betternether:rubeus_sapling",
+  "nether": true,
+  "temperature": [
+   105,
+   190
+  ],
+  "tree": true
+ },
+ "soul_lily": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "betternether:soul_lily_sapling",
+  "nether": true,
+  "regresses": false,
+  "temperature": [
+   105,
+   190
+  ],
+  "tree": true
+ },
+ "soul_lily_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "betternether:soul_lily_sapling",
+  "nether": true,
+  "temperature": [
+   105,
+   190
+  ],
+  "tree": true
+ },
+ "stalagnate_seed": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "betternether:stalagnate_seed",
+  "nether": true,
+  "temperature": [
+   105,
+   190
+  ],
+  "tree": true
+ },
+ "whispering_gourd_vine": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "betternether:whispering_gourd_vine",
+  "nether": true,
+  "temperature": [
+   120,
+   200
+  ],
+  "tree": false
+ },
+ "willow_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "betternether:willow_sapling",
+  "nether": true,
+  "temperature": [
+   105,
+   190
+  ],
+  "tree": true
+ }
+}

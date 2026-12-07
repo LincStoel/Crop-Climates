@@ -1,0 +1,171 @@
+{
+ "amber_root_seed": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "betterend:amber_root_seed",
+  "temperature": [
+   34,
+   70
+  ],
+  "tree": false
+ },
+ "blossom_berry_seed": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "betterend:blossom_berry_seed",
+  "temperature": [
+   34,
+   70
+  ],
+  "tree": false
+ },
+ "chorus_mushroom_seed": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "betterend:chorus_mushroom_seed",
+  "temperature": [
+   30,
+   70
+  ],
+  "tree": false
+ },
+ "dragon_tree_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "betterend:dragon_tree_sapling",
+  "temperature": [
+   30,
+   70
+  ],
+  "tree": true
+ },
+ "helix_tree_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "betterend:helix_tree_sapling",
+  "temperature": [
+   30,
+   70
+  ],
+  "tree": true
+ },
+ "lacugrove_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "betterend:lacugrove_sapling",
+  "temperature": [
+   30,
+   70
+  ],
+  "tree": true
+ },
+ "lucernia_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "betterend:lucernia_sapling",
+  "temperature": [
+   30,
+   70
+  ],
+  "tree": true
+ },
+ "mossy_glowshroom_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "betterend:mossy_glowshroom_sapling",
+  "temperature": [
+   30,
+   70
+  ],
+  "tree": true
+ },
+ "neon_cactus": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "betterend:neon_cactus",
+  "temperature": [
+   30,
+   70
+  ],
+  "tree": false
+ },
+ "pythadendron_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "betterend:pythadendron_sapling",
+  "temperature": [
+   30,
+   70
+  ],
+  "tree": true
+ },
+ "shadow_berry": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "betterend:shadow_berry",
+  "temperature": [
+   34,
+   70
+  ],
+  "tree": false
+ },
+ "tenanea_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "betterend:tenanea_sapling",
+  "temperature": [
+   30,
+   70
+  ],
+  "tree": true
+ },
+ "umbrella_tree_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "betterend:umbrella_tree_sapling",
+  "temperature": [
+   30,
+   70
+  ],
+  "tree": true
+ }
+}

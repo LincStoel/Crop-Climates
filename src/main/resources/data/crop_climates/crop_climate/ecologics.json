@@ -38,6 +38,19 @@
   ],
   "tree": false
  },
+ "maple_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.27,
+   0.87
+  ],
+  "item": "ecologics:maple_sapling",
+  "temperature": [
+   31,
+   85
+  ],
+  "tree": true
+ },
  "prickly_pear": {
   "hook": "CropGrowEvent",
   "humidity": [
