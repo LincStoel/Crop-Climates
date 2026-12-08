@@ -11,8 +11,7 @@ import java.util.Locale;
 import java.util.function.Consumer;
 
 /**
- * The boxed chat layout shared by the Hygrometer and
- * {@code /cropclimates explain}:
+ * The boxed chat layout of the {@code /cropclimates} commands:
  * <pre>
  * ┌─ Title ──────────
  * │ row

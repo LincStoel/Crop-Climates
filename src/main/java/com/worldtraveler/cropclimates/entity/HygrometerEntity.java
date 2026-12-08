@@ -12,7 +12,6 @@ import com.worldtraveler.cropclimates.greenhouse.Room;
 import com.worldtraveler.cropclimates.report.ClimateReport;
 import com.worldtraveler.cropclimates.report.Panel;
 import com.worldtraveler.cropclimates.report.Panels;
-import com.worldtraveler.cropclimates.report.Reports;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ItemParticleOption;
@@ -56,7 +55,7 @@ import java.util.UUID;
  * for a greenhouse (a cave), it stops checking until shift-right-clicked.
  *
  * <p>Humidity and status are synced to clients for the dial and Jade; the
- * right-click report is built server side. Shift-right-click rescans.
+ * panel is built server side. Shift-right-click rescans.
  */
 public class HygrometerEntity extends HangingEntity {
 
@@ -68,10 +67,10 @@ public class HygrometerEntity extends HangingEntity {
     private static final double DEPTH = 0.0625;
     private static final double SIZE = 0.625;
     private static final int REFRESH_TICKS = 20;
-    private static final int REPORT_COOLDOWN = 20;
+    private static final int CLICK_COOLDOWN = 20;
 
-    /** Game time of the last right-click report; starts far enough back that the first click always reports. */
-    private long lastReport = -REPORT_COOLDOWN;
+    /** Game time of the last right-click that counted; starts far enough back that the first always does. */
+    private long lastClick = -CLICK_COOLDOWN;
 
     public HygrometerEntity(EntityType<? extends HygrometerEntity> type, Level level) {
         super(type, level);
@@ -285,7 +284,7 @@ public class HygrometerEntity extends HangingEntity {
         return status() == GreenhouseStatus.OUTDOOR ? registry.leakOf(getUUID()) : null;
     }
 
-    /** What the Soil Tester's panel shows {@code player} for this hygrometer. */
+    /** What the panel shows {@code player} for this hygrometer. */
     public Panel panel(ServerPlayer player) {
         GreenhouseRegistry registry = Greenhouses.get(player.serverLevel());
         Room room = room(registry);
@@ -299,10 +298,10 @@ public class HygrometerEntity extends HangingEntity {
             return InteractionResult.SUCCESS;
         }
         long now = serverLevel.getGameTime();
-        if (now >= lastReport && now - lastReport < REPORT_COOLDOWN) {
+        if (now >= lastClick && now - lastClick < CLICK_COOLDOWN) {
             return InteractionResult.CONSUME;
         }
-        lastReport = now;
+        lastClick = now;
         GreenhouseRegistry registry = Greenhouses.get(serverLevel);
         if (player.isSecondaryUseActive() && Greenhouses.enabled()) {
             // Shift-right-click: read the room again. The only thing that wakes a
@@ -318,11 +317,6 @@ public class HygrometerEntity extends HangingEntity {
         BlockPos leak = leak(registry);
         if (leak != null) {
             GreenhouseRegistry.puff(serverLevel, leak);
-        }
-        // A Soil Tester's panel is already showing all of this.
-        if (!player.isHolding(CropClimates.SOIL_TESTER.get())) {
-            Reports.hygrometer(serverLevel, pos, status(), room(registry), leak, TemperatureUnits.forPlayer(player))
-                    .send(line -> player.displayClientMessage(line, false));
         }
         return InteractionResult.CONSUME;
     }

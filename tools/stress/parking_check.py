@@ -24,7 +24,7 @@ RUN = int(time.time())  # labels outlive a run: each report run needs its own
 TOO_LARGE = "too large for a greenhouse"
 HINT = "Shift-right-click the hygrometer to rescan"
 RESCANNING = "[overlay] Rescanning the room"
-SEALED = "Greenhouse sealed"  # the sealed message, and the report's greenhouse line
+SEALED = "Greenhouse sealed"  # the sealed message
 MODE = sys.argv[1] if len(sys.argv) > 1 else "all"
 OUT = out_dir("F4-parking") / ("report-checks.json" if MODE == "report" else "checks.json")
 CHECKS = json.loads(OUT.read_text(encoding="utf-8")) if MODE == "restart" and OUT.exists() else []
@@ -100,7 +100,7 @@ def main(s):
 
     # A plain right-click reports, and still scans nothing.
     new = after(s, lambda: s.c(f"ccstress interact cave4 0 {BOT} false"), 8)
-    check("a right-click shows the report (with the hint) and does not rescan", HINT in new and too_large_scans(s) == base,
+    check("a right-click prints nothing and does not rescan", not new.strip() and too_large_scans(s) == base,
           new.strip()[-160:])
 
     # A shift-right-click rescans, and the player hears it is still too large.
@@ -174,7 +174,7 @@ def report(s):
     check("a shift-right-click on a greenhouse rescans and says it is sealed", RESCANNING in new and new.count(SEALED) == 1,
           new.strip()[-160:])
     new = after(s, lambda: s.c(f"ccstress interact fresh{RUN} 0 {BOT} false"), 4)
-    check("a plain right-click still shows the report", SEALED in new)
+    check("a plain right-click prints nothing", not new.strip(), new.strip())
     stop_client(s, proc)
 
 

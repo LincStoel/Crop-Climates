@@ -7,7 +7,6 @@ import com.worldtraveler.cropclimates.climate.ClimateSampler;
 import com.worldtraveler.cropclimates.climate.EnclosureHumidity;
 import com.worldtraveler.cropclimates.climate.HumiditySource;
 import com.worldtraveler.cropclimates.climate.TemperatureUnits;
-import com.worldtraveler.cropclimates.greenhouse.GreenhouseStatus;
 import com.worldtraveler.cropclimates.greenhouse.Greenhouses;
 import com.worldtraveler.cropclimates.greenhouse.Room;
 import com.worldtraveler.cropclimates.growth.GrowthGovernor;
@@ -21,7 +20,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
-import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -139,56 +137,6 @@ public final class Reports {
                 Component.literal(String.format(Locale.ROOT, "%.2f", total)).withColor(verdict.color),
                 bar(total, growthMax, verdict.color),
                 verdict.label());
-    }
-
-    /**
-     * A hygrometer's report: what state it is in, what it reads, and for a
-     * greenhouse what makes its humidity. {@code leak} is where its room is
-     * open to the sky, if known.
-     */
-    public static ClimateReport hygrometer(Level level, BlockPos pos, GreenhouseStatus status, @Nullable Room room,
-                                           @Nullable BlockPos leak, CropClimatesConfig.Units units) {
-        ClimateReport report = new ClimateReport(ClimateReport.key("hygrometer"));
-        boolean greenhouse = status == GreenhouseStatus.GREENHOUSE && room != null;
-        switch (status) {
-            case GREENHOUSE -> report.row(greenhouse
-                    ? ClimateReport.key("hygrometer.greenhouse", ClimateReport.value(room.size())).withStyle(ChatFormatting.GREEN)
-                    : ClimateReport.key("hygrometer.scanning").withStyle(ChatFormatting.GRAY));
-            case OUTDOOR -> {
-                report.row(ClimateReport.key("hygrometer.outdoor").withStyle(ChatFormatting.YELLOW));
-                if (leak != null) {
-                    report.row("hygrometer.leak", ClimateReport.value(leak.toShortString()));
-                }
-            }
-            case TOO_SMALL -> report.row(ClimateReport.key("hygrometer.too_small",
-                    ClimateReport.value(CropClimatesConfig.GREENHOUSE_MIN_VOLUME.get())).withStyle(ChatFormatting.YELLOW));
-            case TOO_LARGE -> {
-                report.row(ClimateReport.key("hygrometer.too_large",
-                        ClimateReport.value(CropClimatesConfig.greenhouseMaxVolume())).withStyle(ChatFormatting.YELLOW));
-                report.row(ClimateReport.key("hygrometer.rescan_hint").withStyle(ChatFormatting.GRAY));
-            }
-            case SCANNING -> report.row(ClimateReport.key("hygrometer.scanning").withStyle(ChatFormatting.GRAY));
-            case DISABLED -> report.row(ClimateReport.key("hygrometer.disabled").withStyle(ChatFormatting.GRAY));
-        }
-
-        HumiditySource.Outdoor outdoor = HumiditySource.outdoor(level, pos);
-        MutableComponent humidity = greenhouse ? ClimateReport.pct(room.humidity(level))
-                : ClimateReport.pct(outdoor.humidity(), outdoor.raining());
-        OptionalDouble tempF = ClimateSampler.temperatureF(level, pos);
-        if (tempF.isPresent()) {
-            report.row("conditions", ClimateReport.value(TemperatureUnits.format(tempF.getAsDouble(), units)), humidity);
-        } else {
-            report.row("hygrometer.humidity", humidity);
-        }
-
-        if (greenhouse) {
-            MutableComponent sources = ClimateReport.key("hygrometer.base", ClimateReport.pct(room.baseHumidity(level)));
-            for (Contribution source : contributions(level, room)) {
-                sources.append("  ").append(source.label()).append(" ").append(ClimateReport.value(signedPct(source.shift())));
-            }
-            report.row(sources.withStyle(ChatFormatting.GRAY));
-        }
-        return report;
     }
 
     /** One kind of humidity source in a greenhouse and how far it moves the humidity (0-1 scale). */

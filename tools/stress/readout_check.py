@@ -166,18 +166,11 @@ def main(s):
     time.sleep(3)
     check("a rescan of a sealed room says so", chat()[before:].count("Greenhouse sealed: ") == 1, chat()[before:].strip()[-160:])
 
-    # ---- Plain right-click: a short chat report, but not with the tester in hand
+    # ---- Plain right-click: nothing in chat
     before = len(chat())
     s.c(f"ccstress interact readout{RUN} 0 {BOT} false")
     time.sleep(2)
-    check("a right-click with the Soil Tester prints nothing", "Humidity" not in chat()[before:])
-    hold(s, "minecraft:stick")
-    time.sleep(2)
-    before = len(chat())
-    s.c(f"ccstress interact readout{RUN} 0 {BOT} false")
-    time.sleep(2)
-    new = chat()[before:]
-    check("without it, a short report", "Greenhouse sealed" in new and len(new.strip().splitlines()) <= 5, new.strip())
+    check("a right-click prints nothing", not chat()[before:].strip(), chat()[before:].strip())
 
     # ---- Contributions and the last two advancements (#7, #8)
     check("no 'Climate control' before changing the humidity", not has(s, "climate_control"))
