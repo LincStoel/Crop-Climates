@@ -14,9 +14,11 @@ import com.worldtraveler.cropclimates.report.Panel;
 import com.worldtraveler.cropclimates.report.Panels;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
@@ -34,6 +36,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.decoration.HangingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DiodeBlock;
@@ -55,7 +58,8 @@ import java.util.UUID;
  * for a greenhouse (a cave), it stops checking until shift-right-clicked.
  *
  * <p>Humidity and status are synced to clients for the dial and Jade; the
- * panel is built server side. Shift-right-click rescans.
+ * panel is built server side. Shift-right-click rescans; a name tag names the
+ * hygrometer and its greenhouse, and the dropped item keeps that name.
  */
 public class HygrometerEntity extends HangingEntity {
 
@@ -170,7 +174,7 @@ public class HygrometerEntity extends HangingEntity {
         if (breaker instanceof Player player && player.hasInfiniteMaterials()) {
             return;
         }
-        spawnAtLocation(new ItemStack(CropClimates.HYGROMETER.get()));
+        spawnAtLocation(asItem());
     }
 
     private void spawnBreakParticles() {
@@ -184,7 +188,14 @@ public class HygrometerEntity extends HangingEntity {
 
     @Override
     public ItemStack getPickResult() {
-        return new ItemStack(CropClimates.HYGROMETER.get());
+        return asItem();
+    }
+
+    /** This hygrometer as an item, keeping its name. */
+    private ItemStack asItem() {
+        ItemStack stack = new ItemStack(CropClimates.HYGROMETER.get());
+        stack.set(DataComponents.CUSTOM_NAME, getCustomName());
+        return stack;
     }
 
     // -------------------------------------------------------------- lifecycle
@@ -289,13 +300,41 @@ public class HygrometerEntity extends HangingEntity {
         GreenhouseRegistry registry = Greenhouses.get(player.serverLevel());
         Room room = room(registry);
         CropAdvancements.onGreenhouseRead(player, room);
-        return Panels.hygrometer(player.serverLevel(), pos, status(), room, leak(registry), TemperatureUnits.forPlayer(player));
+        return Panels.hygrometer(player.serverLevel(), pos, status(), room, greenhouseName(player.serverLevel(), room),
+                leak(registry), TemperatureUnits.forPlayer(player));
+    }
+
+    /** This hygrometer's name, or else that of the first named hygrometer sharing its room. */
+    @Nullable
+    private Component greenhouseName(ServerLevel level, @Nullable Room room) {
+        if (hasCustomName() || room == null) {
+            return getCustomName();
+        }
+        for (UUID member : room.members()) {
+            if (level.getEntity(member) instanceof HygrometerEntity other && other.hasCustomName()) {
+                return other.getCustomName();
+            }
+        }
+        return null;
     }
 
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
         if (!(level() instanceof ServerLevel serverLevel)) {
             return InteractionResult.SUCCESS;
+        }
+        ItemStack held = player.getItemInHand(hand);
+        Component name = held.is(Items.NAME_TAG) ? held.get(DataComponents.CUSTOM_NAME) : null;
+        if (name != null) {
+            // A name tag names the hygrometer, and so its greenhouse. Using the same name again costs nothing.
+            if (!name.equals(getCustomName())) {
+                setCustomName(name);
+                held.consume(1, player);
+            }
+            if (player instanceof ServerPlayer serverPlayer) {
+                CropAdvancements.award(serverPlayer, CropAdvancements.NAMED);
+            }
+            return InteractionResult.CONSUME;
         }
         long now = serverLevel.getGameTime();
         if (now >= lastClick && now - lastClick < CLICK_COOLDOWN) {

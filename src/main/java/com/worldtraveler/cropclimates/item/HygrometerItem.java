@@ -6,6 +6,7 @@ import com.worldtraveler.cropclimates.report.ClimateReport;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
@@ -38,6 +39,7 @@ public class HygrometerItem extends Item {
 
         Level level = context.getLevel();
         HygrometerEntity hygrometer = new HygrometerEntity(level, pos, face);
+        hygrometer.setCustomName(stack.get(DataComponents.CUSTOM_NAME));
         if (!hygrometer.survives()) {
             return InteractionResult.CONSUME;
         }

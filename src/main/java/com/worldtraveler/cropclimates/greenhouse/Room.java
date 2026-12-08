@@ -14,6 +14,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.Level;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -144,6 +145,11 @@ public final class Room {
     /** Whether a packed position is one of this room's interior cells. */
     public boolean containsCell(long packed) {
         return interior.contains(packed);
+    }
+
+    /** The hygrometers sharing this room, in the order they joined. */
+    public Set<UUID> members() {
+        return Collections.unmodifiableSet(members);
     }
 
     public BlockPos anchorPos() {

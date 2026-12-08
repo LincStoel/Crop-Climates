@@ -67,9 +67,13 @@ public final class Panels {
                 : new Reading(crop(level, pos, state, band, reading, units), true);
     }
 
-    /** The panel for looking at a hygrometer. {@code leak} is where its room is open to the sky, if known. */
+    /**
+     * The panel for looking at a hygrometer. {@code name} is what the player
+     * named its greenhouse, if anything; {@code leak} is where its room is
+     * open to the sky, if known.
+     */
     public static Panel hygrometer(Level level, BlockPos pos, GreenhouseStatus status, @Nullable Room room,
-                                   @Nullable BlockPos leak, CropClimatesConfig.Units units) {
+                                   @Nullable Component name, @Nullable BlockPos leak, CropClimatesConfig.Units units) {
         boolean greenhouse = status == GreenhouseStatus.GREENHOUSE && room != null;
         List<Panel.Row> rows = new ArrayList<>();
         OptionalDouble tempF = ClimateSampler.temperatureF(level, pos);
@@ -85,7 +89,8 @@ public final class Panels {
                 rows.add(Panel.Row.of(source.label(), Component.literal(Reports.signedPct(source.shift()))
                         .withColor(source.shift() < 0 ? DRYING : WETTING)));
             }
-            return new Panel(Panel.Theme.HYGROMETER, key("greenhouse"), key("sealed", room.size()).withColor(SEALED), rows,
+            return new Panel(Panel.Theme.HYGROMETER, name != null ? name : key("greenhouse"),
+                    key("sealed", room.size()).withColor(SEALED), rows,
                     Optional.of(humidity(humidity, Component.literal(Reports.signedPct(humidity - base)), (float) base)));
         }
 

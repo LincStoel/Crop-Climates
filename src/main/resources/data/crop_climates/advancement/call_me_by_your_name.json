@@ -1,0 +1,23 @@
+{
+  "parent": "crop_climates:greenhouse",
+  "display": {
+    "icon": {
+      "id": "minecraft:name_tag"
+    },
+    "title": {
+      "translate": "advancements.crop_climates.call_me_by_your_name.title"
+    },
+    "description": {
+      "translate": "advancements.crop_climates.call_me_by_your_name.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

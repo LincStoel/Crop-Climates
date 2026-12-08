@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "crop_climates:hygrometer_clear_name"
+      }
+    },
+    "has_hygrometer": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "crop_climates:hygrometer"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_hygrometer"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "crop_climates:hygrometer_clear_name"
+    ]
+  }
+}

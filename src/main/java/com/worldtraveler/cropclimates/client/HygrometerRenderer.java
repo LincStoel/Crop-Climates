@@ -3,6 +3,7 @@ package com.worldtraveler.cropclimates.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.worldtraveler.cropclimates.CropClimates;
+import com.worldtraveler.cropclimates.CropClimatesClientConfig;
 import com.worldtraveler.cropclimates.entity.HygrometerEntity;
 import com.worldtraveler.cropclimates.greenhouse.GreenhouseStatus;
 import net.minecraft.client.renderer.LightTexture;
@@ -89,6 +90,12 @@ public class HygrometerRenderer extends EntityRenderer<HygrometerEntity> {
         poseStack.translate(-PIVOT_X, -PIVOT_Y, 0.0F);
         renderModel(poseStack, buffer, models.getModel(NEEDLE_MODEL), packedLight, 1.0F, 1.0F, 1.0F);
         poseStack.popPose();
+    }
+
+    /** The panel already shows the name, so only float it over the dial when the panel is off. */
+    @Override
+    protected boolean shouldShowName(HygrometerEntity entity) {
+        return !CropClimatesClientConfig.PANEL_ENABLED.get() && super.shouldShowName(entity);
     }
 
     /** The status light's color, red blinking; null when nothing sealed the room to judge. */

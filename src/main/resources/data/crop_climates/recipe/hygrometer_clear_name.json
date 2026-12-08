@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "crop_climates:hygrometer" }
+  ],
+  "result": {
+    "id": "crop_climates:hygrometer",
+    "count": 1
+  }
+}

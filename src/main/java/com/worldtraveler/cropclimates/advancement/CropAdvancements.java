@@ -26,6 +26,7 @@ import javax.annotation.Nullable;
  * The mod's advancements, in the Husbandry tab. Each has one
  * {@code minecraft:impossible} criterion and is granted from code where its
  * moment happens: {@link #GREENHOUSE} in the greenhouse registry,
+ * {@link #NAMED} by the hygrometer,
  * {@link #SOILED_IT} and {@link #INVASIVE} by the Soil Tester,
  * {@link #THRIVING}, {@link #DESPERATE} and {@link #HOTHOUSE} here, when a
  * player plants, and {@link #CLIMATE_CONTROL} here, for a player in or reading
@@ -50,6 +51,9 @@ public final class CropAdvancements {
     public static final ResourceLocation CLIMATE_CONTROL = id("climate_control");
     /** "Hothouse flower" - planted in a greenhouse whose humidity makes it thrive where outdoors it barely would live. */
     public static final ResourceLocation HOTHOUSE = id("hothouse_flower");
+
+    /** "Call me by your name" - a name tag used on a hygrometer. */
+    public static final ResourceLocation NAMED = id("call_me_by_your_name");
 
     /** How far from the biome's humidity (0-1) a greenhouse must be for {@link #CLIMATE_CONTROL}. */
     private static final double CLIMATE_CONTROL_SHIFT = 0.20;
