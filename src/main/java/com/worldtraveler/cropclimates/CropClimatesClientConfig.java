@@ -15,7 +15,7 @@ public final class CropClimatesClientConfig {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
         builder.push("panel");
         PANEL_ENABLED = builder
-                .comment("Whether holding a Soil Tester shows the reading panel beside the crosshair.")
+                .comment("Whether a reading panel shows beside the crosshair: on blocks with a Soil Tester in hand, and on Hygrometers.")
                 .define("enabled", true);
         PANEL_OFFSET_X = builder
                 .comment("Moves the panel right (negative: left), in GUI pixels. It always stays on screen.")

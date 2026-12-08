@@ -540,6 +540,7 @@ public final class GreenhouseRegistry extends SavedData {
                 announcements.add(new Announcement(probe.id, notify, News.RESCANNED));
             }
             announce(level);
+            CropAdvancements.onGreenhouseScanned(level, probe.room);
             probe.misses = 0;
             probe.dueTick = now + stagger(probe, CropClimatesConfig.GREENHOUSE_RESCAN_INTERVAL.get());
         } else {
@@ -791,12 +792,16 @@ public final class GreenhouseRegistry extends SavedData {
         }
         probe.room = room;
         probe.status = GreenhouseStatus.GREENHOUSE;
-        if (probe.placer != null) {
-            announcements.add(new Announcement(probe.id, probe.placer, News.JOINED));
-        } else if (probe.notify != null) {
-            announcements.add(new Announcement(probe.id, probe.notify, News.RESCANNED));
+        // A room's own anchor comes through here too, as the room is installed:
+        // finish() announces that one, as having sealed it.
+        if (!probe.id.equals(room.anchor)) {
+            if (probe.placer != null) {
+                announcements.add(new Announcement(probe.id, probe.placer, News.JOINED));
+            } else if (probe.notify != null) {
+                announcements.add(new Announcement(probe.id, probe.notify, News.RESCANNED));
+            }
+            probe.placer = null;
         }
-        probe.placer = null;
         probe.notify = null;
         probe.placed = false;
         probe.leak = null;

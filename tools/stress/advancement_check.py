@@ -111,13 +111,14 @@ def main(s):
     ok, _ = wait_for(s, lambda: has(s, "desperate_conditions"), 5, 0.5)
     check("beetroot planted in a desert (at most 0.1) grants 'Desperate conditions'", ok, explain(s, S4_X + 95, 20))
 
-    # Soiled it! - the Soil Tester on the ground does not count, on a crop it does.
-    s.c(f"ccstress useitem {BOT} crop_climates:soil_tester {S4_X + 10} {Y} 20 up")
-    time.sleep(2)
-    check("the Soil Tester on bare ground does not grant it", not has(s, "soiled_it"))
-    s.c(f"ccstress useitem {BOT} crop_climates:soil_tester {S4_X + 15} {Y + 1} 20 up")
+    # Soiled it! - looking at the ground with a Soil Tester does not count, at a crop it does.
+    s.c(f"item replace entity {BOT} weapon.mainhand with crop_climates:soil_tester", quiet=True)
+    s.c(f"tp {BOT} {S4_X + 15}.5 {Y + 1} 30.5 0 70", quiet=True)
+    time.sleep(3)
+    check("looking at bare ground with the Soil Tester does not grant it", not has(s, "soiled_it"))
+    s.c(f"tp {BOT} {S4_X + 15}.5 {Y + 1} 22.5 180 36", quiet=True)
     ok, _ = wait_for(s, lambda: has(s, "soiled_it"), 5, 0.5)
-    check("the Soil Tester on a crop grants 'Soiled it!'", ok)
+    check("looking at a crop with it grants 'Soiled it!'", ok)
 
     # Invasive! - the Soil Tester on a mob. An iron golem: this server discards animals and
     # villagers (spawn-animals / spawn-npcs are off) and peaceful removes monsters.

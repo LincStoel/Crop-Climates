@@ -23,8 +23,8 @@ import javax.annotation.Nullable;
 import java.util.UUID;
 
 /**
- * The Soil Tester's panel: the client says what its player is looking at, the
- * server checks they hold a Soil Tester and can reach it, and answers with
+ * The reading panel: the client says what its player is looking at, the
+ * server checks they can reach it (and, for a block, hold a Soil Tester), and answers with
  * the {@link Panel} to draw. The client refreshes about once a second.
  */
 public final class PanelPayloads {
@@ -79,8 +79,7 @@ public final class PanelPayloads {
 
     public static void handleRequest(Request request, IPayloadContext context) {
         context.enqueueWork(() -> {
-            if (!(context.player() instanceof ServerPlayer player) || !RATE.allow(player)
-                    || !player.isHolding(CropClimates.SOIL_TESTER.get())) {
+            if (!(context.player() instanceof ServerPlayer player) || !RATE.allow(player)) {
                 return;
             }
             Target target = request.target();
@@ -94,11 +93,13 @@ public final class PanelPayloads {
     @Nullable
     private static Panel panelFor(ServerPlayer player, Target target) {
         if (target.entity() >= 0) {
-            return player.level().getEntity(target.entity()) instanceof HygrometerEntity hygrometer
-                    && player.canInteractWithEntity(hygrometer, REACH_SLACK)
-                    ? hygrometer.panel(TemperatureUnits.forPlayer(player)) : null;
+            if (!(player.level().getEntity(target.entity()) instanceof HygrometerEntity hygrometer)
+                    || !player.canInteractWithEntity(hygrometer, REACH_SLACK)) {
+                return null;
+            }
+            return hygrometer.panel(player);
         }
-        if (!player.canInteractWithBlock(target.pos(), REACH_SLACK)
+        if (!player.isHolding(CropClimates.SOIL_TESTER.get()) || !player.canInteractWithBlock(target.pos(), REACH_SLACK)
                 || !player.level().isLoaded(target.pos())) {
             return null;
         }

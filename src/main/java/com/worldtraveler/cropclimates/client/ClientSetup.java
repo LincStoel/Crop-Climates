@@ -32,7 +32,7 @@ public final class ClientSetup {
 
     @SubscribeEvent
     public static void registerGuiLayers(RegisterGuiLayersEvent event) {
-        event.registerAbove(VanillaGuiLayers.CROSSHAIR, PanelHud.LAYER, PanelHud::render);
+        event.registerAbove(VanillaGuiLayers.CHAT, PanelHud.LAYER, PanelHud::render);
     }
 
     @SubscribeEvent

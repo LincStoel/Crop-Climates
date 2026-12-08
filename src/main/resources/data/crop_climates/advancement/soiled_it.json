@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:husbandry/plant_seed",
+  "parent": "crop_climates:thriving",
   "display": {
     "icon": {
       "id": "crop_climates:soil_tester"

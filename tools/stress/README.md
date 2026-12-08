@@ -16,6 +16,7 @@ the `stressServer` / `stressClient` runs.
 | `tools/stress/client_session.py` | Launches the stress client and flies StressBot through the built scenarios: FPS/particle CSV, screenshots, Alt tooltips |
 | `tools/stress/collect.py` | Gathers every results folder into one `collected.json` |
 | `tools/stress/advancement_check.py` | With the stress client, revokes and earns each advancement through the real code paths, thresholds included |
+| `tools/stress/readout_check.py` | With the stress client: Soil Tester panels (screenshots), a greenhouse that leaks then seals, every advancement in the chain, the tooltips, bone meal and recipe unlocks |
 | `tools/stress/blacklist_check.py` | With the stress client, edits the `[blacklist]` in the server toml live and checks a blacklisted crop leaves explain, growth, wilting, advancements, the Alt tooltip and Jade (screenshots), by id and by tag |
 | `tools/stress/parking_check.py` | With the stress client, checks too-large parking, the size ceiling and the height clamp (`restart` mode after a server restart) |
 | `tools/stress/humidity_check.py` | Server only: greenhouses sharing a wall (several wall blocks: stay apart without endless rescans, merge through a doorway, split again, hand shared cells over), the humidifier/desiccant blocks' weights, and Create encased fans (in the wall, inside, pulling, facing out; water/lava/campfire; 256 and 64 RPM). Fans need `setup.py --create` |

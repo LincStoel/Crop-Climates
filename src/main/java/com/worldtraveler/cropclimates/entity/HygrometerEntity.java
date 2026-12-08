@@ -2,7 +2,7 @@ package com.worldtraveler.cropclimates.entity;
 
 import com.mojang.logging.LogUtils;
 import com.worldtraveler.cropclimates.CropClimates;
-import com.worldtraveler.cropclimates.CropClimatesConfig;
+import com.worldtraveler.cropclimates.advancement.CropAdvancements;
 import com.worldtraveler.cropclimates.climate.HumiditySource;
 import com.worldtraveler.cropclimates.climate.TemperatureUnits;
 import com.worldtraveler.cropclimates.greenhouse.GreenhouseRegistry;
@@ -26,6 +26,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerEntity;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -284,14 +285,12 @@ public class HygrometerEntity extends HangingEntity {
         return status() == GreenhouseStatus.OUTDOOR ? registry.leakOf(getUUID()) : null;
     }
 
-    /** What the Soil Tester's panel shows for this hygrometer. Server side. */
-    @Nullable
-    public Panel panel(CropClimatesConfig.Units units) {
-        if (!(level() instanceof ServerLevel serverLevel)) {
-            return null;
-        }
-        GreenhouseRegistry registry = Greenhouses.get(serverLevel);
-        return Panels.hygrometer(serverLevel, pos, status(), room(registry), leak(registry), units);
+    /** What the Soil Tester's panel shows {@code player} for this hygrometer. */
+    public Panel panel(ServerPlayer player) {
+        GreenhouseRegistry registry = Greenhouses.get(player.serverLevel());
+        Room room = room(registry);
+        CropAdvancements.onGreenhouseRead(player, room);
+        return Panels.hygrometer(player.serverLevel(), pos, status(), room, leak(registry), TemperatureUnits.forPlayer(player));
     }
 
     @Override
@@ -313,6 +312,9 @@ public class HygrometerEntity extends HangingEntity {
             return InteractionResult.CONSUME;
         }
         refresh(serverLevel);
+        if (player instanceof ServerPlayer serverPlayer) {
+            CropAdvancements.onGreenhouseRead(serverPlayer, room(registry));
+        }
         BlockPos leak = leak(registry);
         if (leak != null) {
             GreenhouseRegistry.puff(serverLevel, leak);

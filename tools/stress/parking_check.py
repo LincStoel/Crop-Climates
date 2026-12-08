@@ -20,10 +20,11 @@ from scenarios import force, status, wait_for, S4_X, Y
 from client_session import BOT, CLIENT, launch, leave
 
 CHAT = CLIENT / "stress-chat.txt"
+RUN = int(time.time())  # labels outlive a run: each report run needs its own
 TOO_LARGE = "too large for a greenhouse"
 HINT = "Shift-right-click the hygrometer to rescan"
 RESCANNING = "[overlay] Rescanning the room"
-SEALED = "Greenhouse sealed"  # the report's greenhouse line
+SEALED = "Greenhouse sealed"  # the sealed message, and the report's greenhouse line
 MODE = sys.argv[1] if len(sys.argv) > 1 else "all"
 OUT = out_dir("F4-parking") / ("report-checks.json" if MODE == "report" else "checks.json")
 CHECKS = json.loads(OUT.read_text(encoding="utf-8")) if MODE == "restart" and OUT.exists() else []
@@ -120,8 +121,8 @@ def main(s):
     s.c(f"ccstress interact cave4 0 {BOT} true")
     ok, t = wait_for(s, lambda: state(s, "cave4") == "GREENHOUSE", 30, 0.5)
     time.sleep(2)
-    check("a shift-right-click then finds the greenhouse, with no message and no report",
-          ok and TOO_LARGE not in chat()[before:] and SEALED not in chat()[before:], f"after {t:.1f}s, {status(s, 'cave4')}")
+    check("a shift-right-click then finds the greenhouse, and says so once",
+          ok and TOO_LARGE not in chat()[before:] and chat()[before:].count(SEALED) == 1, f"after {t:.1f}s, {status(s, 'cave4')}")
 
     # Hung in an ordinary greenhouse, it joins it and its placer gets the report.
     new = after(s, lambda: s.c(f"ccstress use ctl {BOT} {S4_X + 10} {Y + 2} 153 east"), 6)
@@ -152,24 +153,27 @@ def report(s):
     proc = start_client(s)
     if proc is None:
         return
+    for x, y, z in ((S4_X + 26, Y + 3, 168), (S4_X + 11, Y + 2, 157), (S4_X, 5, 90)):
+        s.c(f"kill @e[type=crop_climates:hygrometer,x={x}.5,y={y}.5,z={z}.5,distance=..1.5]", quiet=True)
+    time.sleep(1)
     # A sealed glass box with no hygrometer: hanging one makes the greenhouse, and the report arrives.
     s.c(f"fill {S4_X + 25} {Y + 1} 165 {S4_X + 31} {Y + 6} 171 glass hollow")
-    new = after(s, lambda: s.c(f"ccstress use fresh {BOT} {S4_X + 25} {Y + 3} 168 east"), 6)
+    new = after(s, lambda: s.c(f"ccstress use fresh{RUN} {BOT} {S4_X + 25} {Y + 3} 168 east"), 6)
     check("a hygrometer hung in a sealed room makes a greenhouse and its placer gets the report at once",
-          state(s, "fresh") == "GREENHOUSE" and SEALED in new and "Hygrometer" in new, new.strip()[-240:])
+          state(s, f"fresh{RUN}") == "GREENHOUSE" and new.count(SEALED) == 1, new.strip()[-240:])
     # Hung in an existing greenhouse it joins without scanning: the report still comes.
-    new = after(s, lambda: s.c(f"ccstress use ctl2 {BOT} {S4_X + 10} {Y + 2} 157 east"), 6)
+    new = after(s, lambda: s.c(f"ccstress use ctl2{RUN} {BOT} {S4_X + 10} {Y + 2} 157 east"), 6)
     check("one hung in an existing greenhouse joins it and its placer gets the report",
-          state(s, "ctl2") == "GREENHOUSE" and SEALED in new, json.dumps(status(s, "ctl2")))
+          state(s, f"ctl2{RUN}") == "GREENHOUSE" and SEALED in new, json.dumps(status(s, f"ctl2{RUN}")))
     # Hung in the cave: the too-large message, no report.
-    new = after(s, lambda: s.c(f"ccstress use cave5 {BOT} {S4_X - 1} 5 90 east"), 10)
+    new = after(s, lambda: s.c(f"ccstress use cave5{RUN} {BOT} {S4_X - 1} 5 90 east"), 10)
     check("one hung in the cave gets the too-large message and no report",
-          state(s, "cave5") == "TOO_LARGE" and TOO_LARGE in new and SEALED not in new, new.strip()[-160:])
-    # Shift-right-click is a rescan, not a placement: no report when it is still a greenhouse.
-    new = after(s, lambda: s.c(f"ccstress interact fresh 0 {BOT} true"), 6)
-    check("a shift-right-click on a greenhouse rescans without a report", RESCANNING in new and SEALED not in new,
+          state(s, f"cave5{RUN}") == "TOO_LARGE" and TOO_LARGE in new and SEALED not in new, new.strip()[-160:])
+    # Shift-right-click is a rescan, not a placement: one line says it is still a greenhouse.
+    new = after(s, lambda: s.c(f"ccstress interact fresh{RUN} 0 {BOT} true"), 6)
+    check("a shift-right-click on a greenhouse rescans and says it is sealed", RESCANNING in new and new.count(SEALED) == 1,
           new.strip()[-160:])
-    new = after(s, lambda: s.c(f"ccstress interact fresh 0 {BOT} false"), 4)
+    new = after(s, lambda: s.c(f"ccstress interact fresh{RUN} 0 {BOT} false"), 4)
     check("a plain right-click still shows the report", SEALED in new)
     stop_client(s, proc)
 

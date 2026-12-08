@@ -28,8 +28,8 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import javax.annotation.Nullable;
 
 /**
- * The Soil Tester's panel beside the crosshair, shown while one is held in
- * either hand and the player looks at a block or a hygrometer. The server
+ * The reading panel beside the crosshair: for a block while a Soil Tester is
+ * held in either hand, and for a hygrometer whatever is held. The server
  * supplies what it says (see {@link PanelPayloads}); this asks, and draws.
  */
 @EventBusSubscriber(modid = CropClimates.MOD_ID, value = Dist.CLIENT)
@@ -120,14 +120,15 @@ public final class PanelHud {
     @Nullable
     private static PanelPayloads.Target lookingAt(Minecraft mc) {
         if (mc.player == null || mc.level == null || mc.getConnection() == null || mc.player.isSpectator()
-                || !mc.player.isHolding(CropClimates.SOIL_TESTER.get()) || !CropClimatesClientConfig.PANEL_ENABLED.get()) {
+                || !CropClimatesClientConfig.PANEL_ENABLED.get()) {
             return null;
         }
         HitResult hit = mc.hitResult;
         if (hit instanceof EntityHitResult entity && entity.getEntity() instanceof HygrometerEntity) {
             return PanelPayloads.Target.entity(entity.getEntity().getId());
         }
-        if (hit instanceof BlockHitResult block && hit.getType() == HitResult.Type.BLOCK) {
+        if (hit instanceof BlockHitResult block && hit.getType() == HitResult.Type.BLOCK
+                && mc.player.isHolding(CropClimates.SOIL_TESTER.get())) {
             return PanelPayloads.Target.block(block.getBlockPos(), block.getDirection());
         }
         return null;

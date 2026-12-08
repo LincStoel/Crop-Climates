@@ -14,8 +14,10 @@ Minecraft 1.21.1 · NeoForge · requires Cold Sweat 2.4.3+
 - **Wilting.** Plants far outside their band slowly lose growth stages, with their own particle effect. Saplings that wilt all the way die off into a dead bush, crops eventually wither and break.
 - **Weather and sky.** Rain raises humidity for crops it actually falls on, meaning that open air crops contend with a more variable humidity. However, crops that can't see the sky grow a little slower since they aren't receiving true sunlight. Nether crops work the other way round and are penalized under open sky.
 - **Greenhouses.** Hang a **Hygrometer** inside a sealed room to turn it into a greenhouse allowing you to control the humidity by placing water, lava, as well as wet and dry sponges. Water and wet sponges humidify the room, lava and dry sponges dry it out.
-- **Soil Tester.** A handheld tool that reports the temperature, humidity and expected growth rate at any crop.
-- **Tooltips.** Hold Alt over a seed or sapling to see its ideal conditions and whether it would thrive or struggle where you're standing.
+- **Bone meal.** Bone meal only works as often as the climate allows: on a crop growing at 0.3×, about 3 uses in 10 (`bonemealFollowsClimate` turns this off).
+- **Soil Tester.** Hold it in either hand and look at a crop to see its temperature, humidity, sunlight and growth rate, and what it wants instead, in a panel beside the crosshair.
+- **Hygrometer readout.** Look at a Hygrometer, whatever you're holding, to see what each water, lava and sponge does to the greenhouse, or where the room is leaking.
+- **Tooltips.** Hold Alt over a seed or sapling to see its ideal conditions and whether it would thrive or struggle where you're standing right now, and why. Blocks that change a greenhouse's humidity say so too.
 - **Commands.** `/cropclimates explain <pos>` breaks down why a plant is growing the way it is, `/cropclimates audit` lists crop-like blocks from your mods that have no climate band yet, and `/cropclimates status` shows the mod's current state.
 - **Advancements.** Custom advancements commemorate your crop growing exploits.
 
@@ -68,7 +70,7 @@ WAN's Ancient Beasts
 
 (Not on this list? it's easy to add crops via datapack!)
 
-[Jade](https://www.curseforge.com/minecraft/mc-mods/jade) is supported as an optional extra: looking at a crop shows how well it's doing (thriving, struggling and so on), and looking at a Hygrometer shows its greenhouse humidity.
+[Jade](https://www.curseforge.com/minecraft/mc-mods/jade) is supported as an optional extra: looking at a crop shows how well it's doing (thriving, struggling and so on), and looking at a Hygrometer shows its humidity and whether its room is a greenhouse.
 
 With [Create](https://www.curseforge.com/minecraft/mc-mods/create) installed, an encased fan blowing through water into a greenhouse acts as a humidifier, and one blowing through lava (or, at half strength, through fire or a lit campfire) dries it out. Faster fans count for more (at 256 RPM a fan is worth 10 humidifiers or desiccants by default). The fan can sit inside the greenhouse or in its wall, as long as its processed air crosses the room.
 

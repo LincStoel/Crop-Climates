@@ -1,0 +1,23 @@
+{
+  "parent": "crop_climates:greenhouse",
+  "display": {
+    "icon": {
+      "id": "minecraft:wet_sponge"
+    },
+    "title": {
+      "translate": "advancements.crop_climates.climate_control.title"
+    },
+    "description": {
+      "translate": "advancements.crop_climates.climate_control.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

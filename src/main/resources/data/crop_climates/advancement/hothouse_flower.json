@@ -1,0 +1,26 @@
+{
+  "parent": "crop_climates:climate_control",
+  "display": {
+    "icon": {
+      "id": "minecraft:glass"
+    },
+    "title": {
+      "translate": "advancements.crop_climates.hothouse_flower.title"
+    },
+    "description": {
+      "translate": "advancements.crop_climates.hothouse_flower.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 50
+  }
+}
