@@ -6,6 +6,7 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 
+import javax.annotation.Nullable;
 import java.util.ArrayDeque;
 
 /**
@@ -90,6 +91,8 @@ public final class RoomScan {
     private int visited;
     private int minX, minY, minZ, maxX, maxY, maxZ;
     private Status status = Status.RUNNING;
+    @Nullable
+    private BlockPos leak;
 
     public RoomScan(BlockPos origin, Steps steps, Cells cells, Limits limits) {
         this.origin = origin.immutable();
@@ -128,6 +131,7 @@ public final class RoomScan {
                 fans.add(pos.asLong());
             }
             if (cells.isOpen(pos) && cells.seesSky(pos)) {
+                leak = pos;
                 return finish(Status.LEAKED);
             }
 
@@ -188,6 +192,12 @@ public final class RoomScan {
 
     public Status status() {
         return status;
+    }
+
+    /** The cell that saw the sky, when {@link Status#LEAKED}. The origin itself means it was never indoors. */
+    @Nullable
+    public BlockPos leak() {
+        return leak;
     }
 
     public BlockPos origin() {

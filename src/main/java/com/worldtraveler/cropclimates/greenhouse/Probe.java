@@ -33,13 +33,23 @@ final class Probe {
      */
     int misses;
     /**
-     * The player who placed or shift-right-clicked this hygrometer, told if
-     * its next scan finds the space too large. Not saved.
+     * The player who placed or shift-right-clicked this hygrometer, told how
+     * its next scan goes. Not saved.
      */
     @Nullable
     UUID notify;
-    /** Whether {@link #notify} just placed it: then a greenhouse result gets them the report too. */
+    /** Whether {@link #notify} just placed it, rather than asking for a rescan. */
     boolean placed;
+    /**
+     * Who hung it, until it first becomes part of a greenhouse: however long
+     * the room took to seal, that is when they get the news and the
+     * advancement. Saved.
+     */
+    @Nullable
+    UUID placer;
+    /** Where the last scan saw the sky; {@link #pos} itself when it simply hangs outdoors. Not saved. */
+    @Nullable
+    BlockPos leak;
 
     Probe(UUID id, BlockPos pos) {
         this.id = id;

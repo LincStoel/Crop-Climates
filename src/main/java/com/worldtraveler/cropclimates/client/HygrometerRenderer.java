@@ -5,6 +5,7 @@ import com.mojang.math.Axis;
 import com.worldtraveler.cropclimates.CropClimates;
 import com.worldtraveler.cropclimates.entity.HygrometerEntity;
 import com.worldtraveler.cropclimates.greenhouse.GreenhouseStatus;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
@@ -45,6 +46,7 @@ public class HygrometerRenderer extends EntityRenderer<HygrometerEntity> {
     private static final float PIVOT_X = 8.0F / 16.0F;
     private static final float PIVOT_Y = 7.625F / 16.0F;
     private static final float SWEEP_DEGREES = 120.0F;
+    private static final int BLINK_TICKS = 10;
 
     private final BlockRenderDispatcher blockRenderer;
     private final Map<HygrometerEntity, Float> shownAngle = new WeakHashMap<>();
@@ -71,9 +73,9 @@ public class HygrometerRenderer extends EntityRenderer<HygrometerEntity> {
         renderModel(poseStack, buffer, models.getModel(DIAL_MODEL), packedLight, 1.0F, 1.0F, 1.0F);
         renderModel(poseStack, buffer, models.getModel(FACE_MODEL), packedLight, 1.0F, 1.0F, 1.0F);
 
-        float[] lightColor = lightColor(entity.status());
+        float[] lightColor = lightColor(entity.status(), entity.level().getGameTime());
         if (lightColor != null) {
-            renderModel(poseStack, buffer, models.getModel(LIGHT_MODEL), packedLight,
+            renderModel(poseStack, buffer, models.getModel(LIGHT_MODEL), LightTexture.FULL_BRIGHT,
                     lightColor[0], lightColor[1], lightColor[2]);
         }
 
@@ -89,12 +91,13 @@ public class HygrometerRenderer extends EntityRenderer<HygrometerEntity> {
         poseStack.popPose();
     }
 
-    /** The status light's color, or null when nothing sealed the room to judge. */
+    /** The status light's color, red blinking; null when nothing sealed the room to judge. */
     @Nullable
-    private static float[] lightColor(GreenhouseStatus status) {
+    private static float[] lightColor(GreenhouseStatus status, long gameTime) {
         return switch (status) {
             case GREENHOUSE -> new float[]{0.2F, 1.0F, 0.2F};
-            case TOO_SMALL, TOO_LARGE -> new float[]{1.0F, 0.15F, 0.15F};
+            case TOO_SMALL, TOO_LARGE -> gameTime / BLINK_TICKS % 2 == 0
+                    ? new float[]{1.0F, 0.15F, 0.15F} : new float[]{0.3F, 0.05F, 0.05F};
             default -> null;
         };
     }

@@ -2,6 +2,7 @@ package com.worldtraveler.cropclimates.entity;
 
 import com.mojang.logging.LogUtils;
 import com.worldtraveler.cropclimates.CropClimates;
+import com.worldtraveler.cropclimates.CropClimatesConfig;
 import com.worldtraveler.cropclimates.climate.HumiditySource;
 import com.worldtraveler.cropclimates.climate.TemperatureUnits;
 import com.worldtraveler.cropclimates.greenhouse.GreenhouseRegistry;
@@ -9,6 +10,8 @@ import com.worldtraveler.cropclimates.greenhouse.GreenhouseStatus;
 import com.worldtraveler.cropclimates.greenhouse.Greenhouses;
 import com.worldtraveler.cropclimates.greenhouse.Room;
 import com.worldtraveler.cropclimates.report.ClimateReport;
+import com.worldtraveler.cropclimates.report.Panel;
+import com.worldtraveler.cropclimates.report.Panels;
 import com.worldtraveler.cropclimates.report.Reports;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -271,6 +274,26 @@ public class HygrometerEntity extends HangingEntity {
                 10, box.getXsize() / 2.0, box.getYsize() / 2.0, box.getZsize() / 2.0, 0.0);
     }
 
+    @Nullable
+    private Room room(GreenhouseRegistry registry) {
+        return Greenhouses.enabled() ? registry.roomOf(getUUID()) : null;
+    }
+
+    @Nullable
+    private BlockPos leak(GreenhouseRegistry registry) {
+        return status() == GreenhouseStatus.OUTDOOR ? registry.leakOf(getUUID()) : null;
+    }
+
+    /** What the Soil Tester's panel shows for this hygrometer. Server side. */
+    @Nullable
+    public Panel panel(CropClimatesConfig.Units units) {
+        if (!(level() instanceof ServerLevel serverLevel)) {
+            return null;
+        }
+        GreenhouseRegistry registry = Greenhouses.get(serverLevel);
+        return Panels.hygrometer(serverLevel, pos, status(), room(registry), leak(registry), units);
+    }
+
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
         if (!(level() instanceof ServerLevel serverLevel)) {
@@ -284,15 +307,21 @@ public class HygrometerEntity extends HangingEntity {
         GreenhouseRegistry registry = Greenhouses.get(serverLevel);
         if (player.isSecondaryUseActive() && Greenhouses.enabled()) {
             // Shift-right-click: read the room again. The only thing that wakes a
-            // hygrometer parked as too large, and its player hears if it still is.
+            // hygrometer parked as too large. The player hears how it went.
             registry.requestScan(getUUID(), now, player.getUUID());
             player.displayClientMessage(ClimateReport.key("hygrometer.rescanning"), true);
             return InteractionResult.CONSUME;
         }
         refresh(serverLevel);
-        Room room = Greenhouses.enabled() ? registry.roomOf(getUUID()) : null;
-        Reports.hygrometer(serverLevel, pos, status(), room, TemperatureUnits.forPlayer(player))
-                .send(line -> player.displayClientMessage(line, false));
+        BlockPos leak = leak(registry);
+        if (leak != null) {
+            GreenhouseRegistry.puff(serverLevel, leak);
+        }
+        // A Soil Tester's panel is already showing all of this.
+        if (!player.isHolding(CropClimates.SOIL_TESTER.get())) {
+            Reports.hygrometer(serverLevel, pos, status(), room(registry), leak, TemperatureUnits.forPlayer(player))
+                    .send(line -> player.displayClientMessage(line, false));
+        }
         return InteractionResult.CONSUME;
     }
 

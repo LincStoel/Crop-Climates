@@ -22,6 +22,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.OptionalDouble;
 
@@ -140,43 +142,24 @@ public final class Reports {
     }
 
     /**
-     * A hygrometer's report: greenhouse status, the humidity it reads, and for
-     * a greenhouse what is inside it.
+     * A hygrometer's report: what state it is in, what it reads, and for a
+     * greenhouse what makes its humidity. {@code leak} is where its room is
+     * open to the sky, if known.
      */
     public static ClimateReport hygrometer(Level level, BlockPos pos, GreenhouseStatus status, @Nullable Room room,
-                                           CropClimatesConfig.Units units) {
+                                           @Nullable BlockPos leak, CropClimatesConfig.Units units) {
         ClimateReport report = new ClimateReport(ClimateReport.key("hygrometer"));
         boolean greenhouse = status == GreenhouseStatus.GREENHOUSE && room != null;
-        BlockPos biomePos = greenhouse ? room.anchorPos() : pos;
-
-        OptionalDouble tempF = ClimateSampler.temperatureF(level, pos);
-        MutableComponent humidityText;
-        if (greenhouse) {
-            humidityText = ClimateReport.pct(room.humidity(level));
-        } else {
-            HumiditySource.Outdoor outdoor = HumiditySource.outdoor(level, pos);
-            humidityText = ClimateReport.pct(outdoor.humidity(), outdoor.raining());
-        }
-
-        MutableComponent conditions = (tempF.isPresent()
-                ? ClimateReport.key("conditions", ClimateReport.value(TemperatureUnits.format(tempF.getAsDouble(), units)), humidityText)
-                : ClimateReport.key("hygrometer.humidity", humidityText)).withStyle(ChatFormatting.GRAY);
-
-        MutableComponent biomeRow = biomeName(level, biomePos).withStyle(ChatFormatting.WHITE);
-        if (greenhouse) {
-            biomeRow = biomeRow.append("   ").append(ClimateReport.key("hygrometer.base",
-                    ClimateReport.pct(room.baseHumidity(level))).withStyle(ChatFormatting.GRAY));
-        } else {
-            biomeRow = biomeRow.append("   ").append(conditions);
-        }
-        report.row(biomeRow);
-        if (greenhouse) {
-            report.divider();
-        }
-
         switch (status) {
-            case GREENHOUSE -> report.row(ClimateReport.key("hygrometer.greenhouse").withStyle(ChatFormatting.GREEN));
-            case OUTDOOR -> report.row(ClimateReport.key("hygrometer.outdoor").withStyle(ChatFormatting.YELLOW));
+            case GREENHOUSE -> report.row(greenhouse
+                    ? ClimateReport.key("hygrometer.greenhouse", ClimateReport.value(room.size())).withStyle(ChatFormatting.GREEN)
+                    : ClimateReport.key("hygrometer.scanning").withStyle(ChatFormatting.GRAY));
+            case OUTDOOR -> {
+                report.row(ClimateReport.key("hygrometer.outdoor").withStyle(ChatFormatting.YELLOW));
+                if (leak != null) {
+                    report.row("hygrometer.leak", ClimateReport.value(leak.toShortString()));
+                }
+            }
             case TOO_SMALL -> report.row(ClimateReport.key("hygrometer.too_small",
                     ClimateReport.value(CropClimatesConfig.GREENHOUSE_MIN_VOLUME.get())).withStyle(ChatFormatting.YELLOW));
             case TOO_LARGE -> {
@@ -188,21 +171,56 @@ public final class Reports {
             case DISABLED -> report.row(ClimateReport.key("hygrometer.disabled").withStyle(ChatFormatting.GRAY));
         }
 
+        HumiditySource.Outdoor outdoor = HumiditySource.outdoor(level, pos);
+        MutableComponent humidity = greenhouse ? ClimateReport.pct(room.humidity(level))
+                : ClimateReport.pct(outdoor.humidity(), outdoor.raining());
+        OptionalDouble tempF = ClimateSampler.temperatureF(level, pos);
+        if (tempF.isPresent()) {
+            report.row("conditions", ClimateReport.value(TemperatureUnits.format(tempF.getAsDouble(), units)), humidity);
+        } else {
+            report.row("hygrometer.humidity", humidity);
+        }
+
         if (greenhouse) {
-            report.row(conditions);
-            report.divider();
-            report.row("hygrometer.size", ClimateReport.value(room.size()));
-            report.row("hygrometer.sources",
-                    ClimateReport.value(room.sourceCount(EnclosureHumidity.Effect.WATER)),
-                    ClimateReport.value(room.sourceCount(EnclosureHumidity.Effect.HUMIDIFIER)),
-                    ClimateReport.value(room.sourceCount(EnclosureHumidity.Effect.DESICCANT)),
-                    ClimateReport.value(room.sourceCount(EnclosureHumidity.Effect.LAVA)));
-            if (room.sourceCount(EnclosureHumidity.Effect.FAN) > 0) {
-                int[] fans = room.activeFans(level);
-                report.row("hygrometer.fans", ClimateReport.value(fans[0]), ClimateReport.value(fans[1]));
+            MutableComponent sources = ClimateReport.key("hygrometer.base", ClimateReport.pct(room.baseHumidity(level)));
+            for (Contribution source : contributions(level, room)) {
+                sources.append("  ").append(source.label()).append(" ").append(ClimateReport.value(signedPct(source.shift())));
             }
+            report.row(sources.withStyle(ChatFormatting.GRAY));
         }
         return report;
+    }
+
+    /** One kind of humidity source in a greenhouse and how far it moves the humidity (0-1 scale). */
+    record Contribution(MutableComponent label, double shift) {
+    }
+
+    /** Everything moving a greenhouse's humidity away from its biome's. */
+    static List<Contribution> contributions(Level level, Room room) {
+        List<Contribution> found = new ArrayList<>();
+        for (EnclosureHumidity.Effect effect : new EnclosureHumidity.Effect[]{EnclosureHumidity.Effect.WATER,
+                EnclosureHumidity.Effect.HUMIDIFIER, EnclosureHumidity.Effect.DESICCANT, EnclosureHumidity.Effect.LAVA}) {
+            int count = room.sourceCount(effect);
+            if (count > 0) {
+                found.add(new Contribution(ClimateReport.key("source." + effect.name().toLowerCase(Locale.ROOT), count),
+                        room.shiftOf(count * EnclosureHumidity.weightOf(effect))));
+            }
+        }
+        int[] fans = room.activeFans(level);
+        double[] weights = room.fanWeights(level);
+        if (fans[0] > 0) {
+            found.add(new Contribution(ClimateReport.key("source.misting_fan", fans[0]), room.shiftOf(weights[0])));
+        }
+        if (fans[1] > 0) {
+            found.add(new Contribution(ClimateReport.key("source.drying_fan", fans[1]), room.shiftOf(weights[1])));
+        }
+        return found;
+    }
+
+    /** "+16%", "-6%"; one decimal under a percent, so a small effect never reads as none. */
+    static String signedPct(double shift) {
+        double percent = shift * 100;
+        return String.format(Locale.ROOT, Math.abs(percent) < 0.95 && Math.abs(percent) >= 0.05 ? "%+.1f%%" : "%+.0f%%", percent);
     }
 
     /** {@code [||||||....]}: the filled part in the verdict colour, the rest dark grey. */

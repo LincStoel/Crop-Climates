@@ -104,7 +104,7 @@ public final class Room {
         return fanWeight;
     }
 
-    /** How many of this room's fans humidify ([0]) and dry ([1]) it right now, for the hygrometer report. */
+    /** How many of this room's fans humidify ([0]) and dry ([1]) it right now, for the hygrometer readouts. */
     public int[] activeFans(Level level) {
         int[] counts = new int[2];
         for (long fan : fans) {
@@ -116,6 +116,21 @@ public final class Room {
             }
         }
         return counts;
+    }
+
+    /** The summed weight of this room's fans that humidify ([0]) and dry ([1], negative) it right now. */
+    public double[] fanWeights(Level level) {
+        double[] weights = new double[2];
+        for (long fan : fans) {
+            double weight = CreateFans.weight(level, fan, this::containsCell);
+            weights[weight > 0.0 ? 0 : 1] += weight;
+        }
+        return weights;
+    }
+
+    /** How far sources of this total weight move the room's humidity. */
+    public double shiftOf(double weight) {
+        return interior.isEmpty() ? 0.0 : CropClimatesConfig.HUMIDITY_BLOCK_MULTIPLIER.get() * weight / interior.size();
     }
 
     /** A uniformly random interior cell, packed with {@link BlockPos#asLong}. */

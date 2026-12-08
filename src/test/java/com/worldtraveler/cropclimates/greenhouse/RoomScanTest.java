@@ -218,4 +218,27 @@ class RoomScanTest {
         assertTrue(scan.reaches(new BlockPos(4, 1, 0)));
         assertFalse(scan.reaches(new BlockPos(5, 1, 0)));
     }
+
+    @Test
+    void leakIsTheCellThatSawTheSky() {
+        Set<BlockPos> solid = sealedRoom(4, 5);
+        BlockPos hole = new BlockPos(3, 5, 2);
+        solid.remove(hole);
+        Predicate<BlockPos> sky = p -> p.getX() == 3 && p.getZ() == 2;
+        RoomScan scan = new RoomScan(ORIGIN, stepsFollowingOpenCells(solid), cells(solid, sky), LIMITS);
+        assertEquals(RoomScan.Status.LEAKED, run(scan));
+        assertTrue(sky.test(scan.leak()), "leaked at " + scan.leak());
+    }
+
+    @Test
+    void hangingInTheOpenLeaksAtTheOriginAndSealedRoomsNowhere() {
+        RoomScan open = new RoomScan(ORIGIN, stepsFollowingOpenCells(Set.of()), cells(Set.of(), p -> true), LIMITS);
+        assertEquals(RoomScan.Status.LEAKED, run(open));
+        assertEquals(ORIGIN, open.leak());
+
+        Set<BlockPos> solid = sealedRoom(4, 5);
+        RoomScan sealed = new RoomScan(ORIGIN, stepsFollowingOpenCells(solid), cells(solid, p -> false), LIMITS);
+        assertEquals(RoomScan.Status.ENCLOSED, run(sealed));
+        assertEquals(null, sealed.leak());
+    }
 }

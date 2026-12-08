@@ -46,8 +46,7 @@ public class HygrometerItem extends Item {
             level.gameEvent(player, GameEvent.ENTITY_PLACE, hygrometer.position());
             level.addFreshEntity(hygrometer);
             if (player != null) {
-                // The placer hears how its first scan went: the report when it makes (or joins)
-                // a greenhouse, a message when the space is too large for one.
+                // The placer hears how its first scan went, and when it first makes (or joins) a greenhouse.
                 Greenhouses.get(serverLevel).placedBy(hygrometer.getUUID(), player.getUUID(), serverLevel.getGameTime());
             }
         }

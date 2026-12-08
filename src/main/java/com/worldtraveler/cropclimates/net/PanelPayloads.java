@@ -4,6 +4,7 @@ import com.worldtraveler.cropclimates.CropClimates;
 import com.worldtraveler.cropclimates.advancement.CropAdvancements;
 import com.worldtraveler.cropclimates.climate.ClimateSampler;
 import com.worldtraveler.cropclimates.climate.TemperatureUnits;
+import com.worldtraveler.cropclimates.entity.HygrometerEntity;
 import com.worldtraveler.cropclimates.report.Panel;
 import com.worldtraveler.cropclimates.report.Panels;
 import io.netty.buffer.ByteBuf;
@@ -92,7 +93,12 @@ public final class PanelPayloads {
 
     @Nullable
     private static Panel panelFor(ServerPlayer player, Target target) {
-        if (target.entity() >= 0 || !player.canInteractWithBlock(target.pos(), REACH_SLACK)
+        if (target.entity() >= 0) {
+            return player.level().getEntity(target.entity()) instanceof HygrometerEntity hygrometer
+                    && player.canInteractWithEntity(hygrometer, REACH_SLACK)
+                    ? hygrometer.panel(TemperatureUnits.forPlayer(player)) : null;
+        }
+        if (!player.canInteractWithBlock(target.pos(), REACH_SLACK)
                 || !player.level().isLoaded(target.pos())) {
             return null;
         }

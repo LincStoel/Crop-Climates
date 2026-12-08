@@ -6,6 +6,7 @@ import com.worldtraveler.cropclimates.climate.ClimateBands;
 import com.worldtraveler.cropclimates.climate.ClimateSampler;
 import com.worldtraveler.cropclimates.climate.HumiditySource;
 import com.worldtraveler.cropclimates.climate.TemperatureUnits;
+import com.worldtraveler.cropclimates.greenhouse.GreenhouseStatus;
 import com.worldtraveler.cropclimates.greenhouse.Greenhouses;
 import com.worldtraveler.cropclimates.greenhouse.Room;
 import com.worldtraveler.cropclimates.growth.GrowthGovernor;
@@ -19,6 +20,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -30,6 +32,10 @@ public final class Panels {
 
     /** A value outside what the plant wants, on the green panel. */
     private static final int BAD = 0xFF8282;
+    /** On the orange panel: humidity raised, humidity lowered (or a failed room), and a sealed one. */
+    private static final int WETTING = 0x82C8FF;
+    private static final int DRYING = 0xFF968C;
+    private static final int SEALED = 0x8CF08C;
     private static final int DEAD_BROWN = 0xC08A50;
 
     /** @param crop whether it is a governed plant's reading - what "Soiled it!" asks for */
@@ -59,6 +65,54 @@ public final class Panels {
         return reading == null
                 ? new Reading(local(level, pos, state, band != null, units), false)
                 : new Reading(crop(level, pos, state, band, reading, units), true);
+    }
+
+    /** The panel for looking at a hygrometer. {@code leak} is where its room is open to the sky, if known. */
+    public static Panel hygrometer(Level level, BlockPos pos, GreenhouseStatus status, @Nullable Room room,
+                                   @Nullable BlockPos leak, CropClimatesConfig.Units units) {
+        boolean greenhouse = status == GreenhouseStatus.GREENHOUSE && room != null;
+        List<Panel.Row> rows = new ArrayList<>();
+        OptionalDouble tempF = ClimateSampler.temperatureF(level, pos);
+        rows.add(Panel.Row.of(key("temp"), tempF.isPresent()
+                ? Component.literal(TemperatureUnits.format(tempF.getAsDouble(), units)) : key("unknown")));
+
+        if (greenhouse) {
+            double base = room.baseHumidity(level);
+            double humidity = room.humidity(level);
+            rows.add(Panel.Row.of(key("base", Reports.biomeName(level, room.anchorPos())),
+                    Component.literal(Math.round(base * 100) + "%")));
+            for (Reports.Contribution source : Reports.contributions(level, room)) {
+                rows.add(Panel.Row.of(source.label(), Component.literal(Reports.signedPct(source.shift()))
+                        .withColor(source.shift() < 0 ? DRYING : WETTING)));
+            }
+            return new Panel(Panel.Theme.HYGROMETER, key("greenhouse"), key("sealed", room.size()).withColor(SEALED), rows,
+                    Optional.of(humidity(humidity, Component.literal(Reports.signedPct(humidity - base)), (float) base)));
+        }
+
+        MutableComponent title = key("not_greenhouse");
+        Component subtitle = switch (status) {
+            case OUTDOOR -> key("open_sky").withColor(DRYING);
+            case TOO_SMALL -> key("too_small", CropClimatesConfig.GREENHOUSE_MIN_VOLUME.get()).withColor(DRYING);
+            case TOO_LARGE -> key("too_large", CropClimatesConfig.greenhouseMaxVolume()).withColor(DRYING);
+            case DISABLED -> key("disabled");
+            case SCANNING, GREENHOUSE -> {
+                title = key("hygrometer");
+                yield ClimateReport.key("hygrometer.scanning");
+            }
+        };
+        if (leak != null) {
+            rows.add(Panel.Row.of(key("leak"), Component.literal(leak.getX() + " " + leak.getY() + " " + leak.getZ()).withColor(DRYING)));
+        }
+        if (status == GreenhouseStatus.TOO_LARGE) {
+            rows.add(Panel.Row.note(key("rescan_hint")));
+        }
+        HumiditySource.Outdoor outdoor = HumiditySource.outdoor(level, pos);
+        return new Panel(Panel.Theme.HYGROMETER, title, subtitle, rows, Optional.of(
+                humidity(outdoor.humidity(), key(outdoor.raining() ? "outdoors_raining" : "outdoors"), -1.0F)));
+    }
+
+    private static Panel.Strip humidity(double humidity, Component right, float tick) {
+        return new Panel.Strip(key("humidity_now", Math.round(humidity * 100) + "%"), right, WETTING, (float) humidity, tick);
     }
 
     private static Panel crop(Level level, BlockPos pos, BlockState state, ClimateBand band,

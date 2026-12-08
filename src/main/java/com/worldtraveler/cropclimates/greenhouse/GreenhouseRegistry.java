@@ -4,9 +4,7 @@ import com.mojang.logging.LogUtils;
 import com.worldtraveler.cropclimates.CropClimatesConfig;
 import com.worldtraveler.cropclimates.CropClimatesTags;
 import com.worldtraveler.cropclimates.advancement.CropAdvancements;
-import com.worldtraveler.cropclimates.climate.TemperatureUnits;
 import com.worldtraveler.cropclimates.report.ClimateReport;
-import com.worldtraveler.cropclimates.report.Reports;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -14,6 +12,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
@@ -78,16 +77,15 @@ public final class GreenhouseRegistry extends SavedData {
     private static final int MAX_BACKOFF = 4;
     private static final int PERIODIC_CHECK = 20;
 
-    /**
-     * A freshly hung hygrometer that just became part of a greenhouse, and the
-     * player who hung it; {@code created} when its own scan sealed the room
-     * rather than it joining one that already existed.
-     */
-    private record Announcement(UUID hygrometer, UUID player, boolean created) {
+    /** {@code CREATED}: its own scan sealed a new greenhouse. {@code JOINED}: it was hung in one. */
+    private enum News { CREATED, JOINED, RESCANNED }
+
+    /** A hygrometer that is now part of a greenhouse, and the player to tell. */
+    private record Announcement(UUID hygrometer, UUID player, News news) {
     }
 
     private final Map<UUID, Probe> probes = new LinkedHashMap<>();
-    /** Greenhouse reports owed to players who just hung a hygrometer; sent by {@link #announce}. */
+    /** News owed to players whose hygrometer became part of a greenhouse; sent by {@link #announce}. */
     private final List<Announcement> announcements = new ArrayList<>();
     private final Map<UUID, Room> rooms = new HashMap<>();
     private final Long2ObjectOpenHashMap<Room> cellIndex = new Long2ObjectOpenHashMap<>();
@@ -127,6 +125,16 @@ public final class GreenhouseRegistry extends SavedData {
     public GreenhouseStatus statusOf(UUID hygrometer) {
         Probe probe = probes.get(hygrometer);
         return probe != null ? probe.status : GreenhouseStatus.SCANNING;
+    }
+
+    /**
+     * Where a hygrometer's last scan found its room open to the sky, or
+     * {@code null} if it didn't - or hangs in the open itself.
+     */
+    @Nullable
+    public BlockPos leakOf(UUID hygrometer) {
+        Probe probe = probes.get(hygrometer);
+        return probe == null || probe.status != GreenhouseStatus.OUTDOOR || probe.pos.equals(probe.leak) ? null : probe.leak;
     }
 
     public int hygrometerCount() {
@@ -223,20 +231,23 @@ public final class GreenhouseRegistry extends SavedData {
     /**
      * Re-reads a hygrometer's room now: shift-right-clicking one asks for
      * this, and it is the only thing that wakes a hygrometer parked as too
-     * large. {@code player}, if given, is told when the scan finds the space
-     * too large or too small for a greenhouse.
+     * large. {@code player}, if given, is told how the scan went.
      */
     public void requestScan(UUID id, long now, @Nullable UUID player) {
         request(id, now, player, false);
     }
 
     /**
-     * A player just hung this hygrometer. Its first scan is theirs to hear
-     * about: the hygrometer report when it seals or joins a greenhouse, the
-     * too-large or too-small message when it cannot.
+     * A player just hung this hygrometer. They hear how its first scan goes
+     * and, whenever it first becomes part of a greenhouse, that it has.
      */
     public void placedBy(UUID id, UUID player, long now) {
-        request(id, now, player, true);
+        Probe probe = probes.get(id);
+        if (probe != null) {
+            probe.placer = player;
+            setDirty();
+            request(id, now, player, true);
+        }
     }
 
     private void request(UUID id, long now, @Nullable UUID player, boolean placed) {
@@ -499,6 +510,7 @@ public final class GreenhouseRegistry extends SavedData {
         boolean placed = probe.placed;
         probe.notify = null;
         probe.placed = false;
+        probe.leak = scan.leak();
         if (result == RoomScan.Status.TOO_LARGE) {
             // A cave or a Nether cavern never seals, and every retry would flood a
             // whole max-size room's worth of cells - so stop until a player asks.
@@ -521,8 +533,11 @@ public final class GreenhouseRegistry extends SavedData {
         boolean changed;
         if (result == RoomScan.Status.ENCLOSED) {
             changed = installRoom(probe, scan, now);
-            if (notify != null && placed) {
-                announcements.add(new Announcement(probe.id, notify, true));
+            if (probe.placer != null) {
+                announcements.add(new Announcement(probe.id, probe.placer, News.CREATED));
+            }
+            if (notify != null && !notify.equals(probe.placer)) {
+                announcements.add(new Announcement(probe.id, notify, News.RESCANNED));
             }
             announce(level);
             probe.misses = 0;
@@ -539,6 +554,14 @@ public final class GreenhouseRegistry extends SavedData {
                 tellTooSmall(level, notify);
             } else {
                 probe.status = GreenhouseStatus.OUTDOOR;
+                boolean indoors = !probe.pos.equals(probe.leak);
+                // One hung out in the open on purpose is not a failed greenhouse.
+                if (indoors || !placed) {
+                    tellLeak(level, notify, indoors ? probe.leak : null);
+                }
+                if (indoors && (notify != null || roomBefore != null)) {
+                    puff(level, probe.leak);
+                }
             }
             // Outdoor and too-small retries stay prompt - they are cheap, and a
             // player closing a room up expects it to become a greenhouse.
@@ -581,21 +604,40 @@ public final class GreenhouseRegistry extends SavedData {
         }
     }
 
+    /** Tells the player who placed or rescanned a hygrometer where its room is open, or that it hangs outdoors. */
+    private static void tellLeak(ServerLevel level, @Nullable UUID player, @Nullable BlockPos leak) {
+        ServerPlayer target = player == null ? null : level.getServer().getPlayerList().getPlayer(player);
+        if (target != null) {
+            target.sendSystemMessage((leak == null ? ClimateReport.key("hygrometer.outdoor_message")
+                    : ClimateReport.key("hygrometer.leak_message", ClimateReport.value(leak.toShortString())))
+                    .withStyle(ChatFormatting.YELLOW));
+        }
+    }
+
+    /** A puff of air escaping where a room is open to the sky. */
+    public static void puff(ServerLevel level, BlockPos leak) {
+        level.sendParticles(ParticleTypes.CLOUD, leak.getX() + 0.5, leak.getY() + 0.5, leak.getZ() + 0.5,
+                12, 0.25, 0.25, 0.25, 0.04);
+    }
+
     /**
-     * Sends the hygrometer report to each player whose freshly hung hygrometer
-     * just became part of a greenhouse - and the greenhouse advancement when
-     * that hygrometer sealed a new one.
+     * Tells each player whose hygrometer is now part of a greenhouse, and
+     * grants the greenhouse advancement when one they hung sealed a new one.
+     * A placer who is offline is told after a later rescan instead.
      */
     private void announce(ServerLevel level) {
         for (Announcement a : announcements) {
             Probe probe = probes.get(a.hygrometer());
             ServerPlayer player = level.getServer().getPlayerList().getPlayer(a.player());
-            if (probe != null && probe.room != null && player != null) {
-                Reports.hygrometer(level, probe.pos, GreenhouseStatus.GREENHOUSE, probe.room, TemperatureUnits.forPlayer(player))
-                        .send(line -> player.displayClientMessage(line, false));
-                if (a.created()) {
-                    CropAdvancements.award(player, CropAdvancements.GREENHOUSE);
-                }
+            if (probe == null || probe.room == null || player == null) {
+                continue;
+            }
+            player.sendSystemMessage(ClimateReport.key("hygrometer.sealed_message", ClimateReport.value(probe.room.size()),
+                    ClimateReport.pct(probe.room.humidity(level))).withStyle(ChatFormatting.GREEN));
+            if (a.news() == News.CREATED) {
+                probe.placer = null;
+                setDirty();
+                CropAdvancements.award(player, CropAdvancements.GREENHOUSE);
             }
         }
         announcements.clear();
@@ -749,11 +791,15 @@ public final class GreenhouseRegistry extends SavedData {
         }
         probe.room = room;
         probe.status = GreenhouseStatus.GREENHOUSE;
-        if (probe.notify != null && probe.placed) {
-            announcements.add(new Announcement(probe.id, probe.notify, false));
+        if (probe.placer != null) {
+            announcements.add(new Announcement(probe.id, probe.placer, News.JOINED));
+        } else if (probe.notify != null) {
+            announcements.add(new Announcement(probe.id, probe.notify, News.RESCANNED));
         }
+        probe.placer = null;
         probe.notify = null;
         probe.placed = false;
+        probe.leak = null;
         room.members.add(probe.id);
         if (!probe.id.equals(room.anchor)) {
             probe.dueTick = Long.MAX_VALUE; // the anchor rescans for everyone
@@ -883,6 +929,9 @@ public final class GreenhouseRegistry extends SavedData {
                 entry.putUUID("Room", probe.room.id);
             }
             entry.putString("Status", probe.status.name());
+            if (probe.placer != null) {
+                entry.putUUID("Placer", probe.placer);
+            }
             probeList.add(entry);
         }
         tag.put("Hygrometers", probeList);
@@ -920,6 +969,9 @@ public final class GreenhouseRegistry extends SavedData {
             Probe probe = new Probe(entry.getUUID("Id"), pos);
             // Older saves lack it; the entity supplies it when it loads.
             NbtUtils.readBlockPos(entry, "Support").ifPresent(support -> registry.setSupport(probe, support));
+            if (entry.hasUUID("Placer")) {
+                probe.placer = entry.getUUID("Placer");
+            }
             if (entry.hasUUID("Room")) {
                 Room room = registry.rooms.get(entry.getUUID("Room"));
                 if (room != null) {

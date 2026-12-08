@@ -28,14 +28,16 @@ import snownee.jade.api.IWailaPlugin;
 import snownee.jade.api.WailaPlugin;
 import snownee.jade.api.config.IPluginConfig;
 
+import java.util.Locale;
+
 /**
  * Optional Jade support, loaded only by Jade's own plugin discovery.
  * <ul>
  *   <li>Governed plants show only their verdict word - thriving, struggling,
  *       and so on, as named in the server config, after its configurable prefix. The numbers stay the Soil
  *       Tester's job.</li>
- *   <li>Hygrometers show the humidity they read, and whether that is a
- *       greenhouse's or the outdoor air's.</li>
+ *   <li>Hygrometers show the humidity they read, and the state of the
+ *       room they hang in.</li>
  * </ul>
  */
 @WailaPlugin
@@ -129,9 +131,12 @@ public final class CropClimatesJadePlugin implements IWailaPlugin {
             boolean fromServer = data.contains(HUMIDITY_KEY);
             float humidity = fromServer ? data.getFloat(HUMIDITY_KEY) : hygrometer.humidity();
             GreenhouseStatus status = fromServer ? GreenhouseStatus.byId(data.getInt(STATUS_KEY)) : hygrometer.status();
-            Component where = status == GreenhouseStatus.GREENHOUSE
-                    ? Component.translatable("jade.crop_climates.greenhouse").withStyle(ChatFormatting.GREEN)
-                    : Component.translatable("jade.crop_climates.outdoor").withStyle(ChatFormatting.GRAY);
+            Component where = Component.translatable("jade.crop_climates." + status.name().toLowerCase(Locale.ROOT))
+                    .withStyle(switch (status) {
+                        case GREENHOUSE -> ChatFormatting.GREEN;
+                        case TOO_SMALL, TOO_LARGE -> ChatFormatting.RED;
+                        default -> ChatFormatting.GRAY;
+                    });
             tooltip.add(Component.translatable("jade.crop_climates.humidity", ClimateReport.pct(humidity), where)
                     .withStyle(ChatFormatting.GRAY));
         }
