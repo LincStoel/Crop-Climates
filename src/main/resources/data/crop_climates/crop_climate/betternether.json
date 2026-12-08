@@ -247,7 +247,7 @@
   "nether": true,
   "temperature": [
    105,
-   190
+   250
   ],
   "tree": false
  },
@@ -303,7 +303,7 @@
   "nether": true,
   "temperature": [
    140,
-   170
+   360
   ],
   "tree": false
  },
