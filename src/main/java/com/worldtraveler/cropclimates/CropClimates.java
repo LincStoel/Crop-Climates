@@ -10,6 +10,7 @@ import com.worldtraveler.cropclimates.climate.ClimateSampler;
 import com.worldtraveler.cropclimates.command.CropClimatesCommand;
 import com.worldtraveler.cropclimates.entity.HygrometerEntity;
 import com.worldtraveler.cropclimates.greenhouse.Greenhouses;
+import com.worldtraveler.cropclimates.growth.BoneMeal;
 import com.worldtraveler.cropclimates.growth.CropGrowHandlers;
 import com.worldtraveler.cropclimates.growth.Regression;
 import com.worldtraveler.cropclimates.item.HygrometerItem;
@@ -44,6 +45,7 @@ import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.TagsUpdatedEvent;
+import net.neoforged.neoforge.event.entity.player.BonemealEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
@@ -124,6 +126,8 @@ public final class CropClimates {
         NeoForge.EVENT_BUS.addListener(AddReloadListenerEvent.class, this::addReloadListeners);
         NeoForge.EVENT_BUS.addListener(CropGrowEvent.Pre.class, CropGrowHandlers::onPre);
         NeoForge.EVENT_BUS.addListener(CropGrowEvent.Post.class, CropGrowHandlers::onPost);
+        // Last, and never for a use another mod (a claim) cancelled: it spends the bone meal.
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, BonemealEvent.class, BoneMeal::onBonemeal);
         NeoForge.EVENT_BUS.addListener(OnDatapackSyncEvent.class, this::onDatapackSync);
         NeoForge.EVENT_BUS.addListener(TagsUpdatedEvent.class, this::onTagsUpdated);
         NeoForge.EVENT_BUS.addListener(ServerStoppedEvent.class, event -> clearCaches());

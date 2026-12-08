@@ -42,6 +42,8 @@ public final class CropClimatesConfig {
     private static final Map<Verdict, ModConfigSpec.ConfigValue<String>> VERDICT_NAMES = new EnumMap<>(Verdict.class);
     private static final Map<Verdict, ModConfigSpec.ConfigValue<String>> VERDICT_TOOLTIP_NAMES = new EnumMap<>(Verdict.class);
 
+    public static final ModConfigSpec.BooleanValue BONEMEAL_FOLLOWS_CLIMATE;
+
     public static final ModConfigSpec.ConfigValue<List<? extends String>> BLACKLIST;
 
     public static final ModConfigSpec.ConfigValue<String> JADE_VERDICT_PREFIX;
@@ -100,6 +102,10 @@ public final class CropClimatesConfig {
         GROWTH_CURVE = builder
                 .comment("Exponent applied to the combined fit. 1.0 = proportional; >1 stacks extra punishment on top of falloff.")
                 .defineInRange("growthCurve", 1.0, 0.01, 10.0);
+        BONEMEAL_FOLLOWS_CLIMATE = builder
+                .comment("Whether bone meal on a plant growing below 1x works only as often as its growth multiplier " +
+                        "(at 0.3x, 3 times in 10; a failed one is still used up). false = vanilla bone meal.")
+                .define("bonemealFollowsClimate", true);
         builder.pop();
 
         builder.push("blacklist");

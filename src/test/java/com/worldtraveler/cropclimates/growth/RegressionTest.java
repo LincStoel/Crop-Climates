@@ -39,4 +39,14 @@ class RegressionTest {
         assertEquals(Regression.Cause.DRY, Regression.cause(BAND, reading(10, 0.0, 0.2, 0.05), 0.25));
         assertEquals(Regression.Cause.COLD, Regression.cause(BAND, reading(10, 0.0, 0.05, 0.2), 0.25));
     }
+
+    @Test
+    void offBandNamesTheWorstAxisButNothingInsideBothBands() {
+        assertNull(Regression.offBand(BAND, reading(52, 0.5, 0.75, 1.0)));
+        assertEquals(Regression.Cause.COLD, Regression.offBand(BAND, reading(45, 0.5, 0.6, 1.0)));
+        assertEquals(Regression.Cause.HOT, Regression.offBand(BAND, reading(85, 0.5, 0.6, 1.0)));
+        // Inside the temperature band its fit still dips below 1; that is not what is wrong.
+        assertEquals(Regression.Cause.DRY, Regression.offBand(BAND, reading(52, 0.28, 0.75, 0.9)));
+        assertEquals(Regression.Cause.WET, Regression.offBand(BAND, reading(45, 0.9, 0.6, 0.3)));
+    }
 }

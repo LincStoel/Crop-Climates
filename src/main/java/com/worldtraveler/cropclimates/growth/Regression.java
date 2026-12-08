@@ -51,6 +51,10 @@ public final class Regression {
         Cause(Supplier<SimpleParticleType> particle) {
             this.particle = particle;
         }
+
+        SimpleParticleType particle() {
+            return particle.get();
+        }
     }
 
     private record Pending(BlockPos pos, BlockState expected, Cause cause, boolean tree) {
@@ -83,6 +87,18 @@ public final class Regression {
     public static Cause wilting(ClimateBand band, GrowthGovernor.GrowthReading reading) {
         return CropClimatesConfig.REGRESSION_ENABLED.get() && band.regresses()
                 ? cause(band, reading, CropClimatesConfig.REGRESSION_FIT_THRESHOLD.get()) : null;
+    }
+
+    /** Which way a plant is furthest from its bands, or {@code null} when it is inside both. */
+    @Nullable
+    static Cause offBand(ClimateBand band, GrowthGovernor.GrowthReading reading) {
+        GrowthGovernor.Conditions c = reading.conditions();
+        boolean tempOff = c.tempF() < band.tempLo() || c.tempF() > band.tempHi();
+        boolean moistOff = reading.fitM() < 1.0;
+        if (tempOff && (!moistOff || reading.fitT() <= reading.fitM())) {
+            return c.tempF() < band.tempLo() ? Cause.COLD : Cause.HOT;
+        }
+        return !moistOff ? null : c.humidity() < band.moistLo() ? Cause.DRY : Cause.WET;
     }
 
     /** The worse of the two axes, if it is below the threshold. */
@@ -129,7 +145,7 @@ public final class Regression {
             return;
         }
         level.setBlock(wilt.pos(), next, next.is(current.getBlock()) ? Block.UPDATE_CLIENTS : Block.UPDATE_ALL);
-        level.sendParticles(wilt.cause().particle.get(),
+        level.sendParticles(wilt.cause().particle(),
                 wilt.pos().getX() + 0.5, wilt.pos().getY() + 0.6, wilt.pos().getZ() + 0.5,
                 10, 0.3, 0.25, 0.3, 0.0);
         if (!next.is(current.getBlock())) {
