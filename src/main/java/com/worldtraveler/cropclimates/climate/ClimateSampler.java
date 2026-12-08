@@ -2,13 +2,18 @@ package com.worldtraveler.cropclimates.climate;
 
 import com.momosoftworks.coldsweat.api.util.Temperature;
 import com.momosoftworks.coldsweat.util.world.WorldHelper;
+import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.worldtraveler.cropclimates.CropClimatesConfig;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.levelgen.Heightmap;
 import org.slf4j.Logger;
 
+import javax.annotation.Nullable;
 import java.util.OptionalDouble;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -51,6 +56,12 @@ public final class ClimateSampler {
     private static final AtomicInteger budgetSpent = new AtomicInteger();
 
     private static volatile boolean coldSweatAvailable = true;
+    private static volatile boolean dailyRangeAvailable = true;
+
+    /** Blocks under the surface beyond which the day's swing no longer reaches. */
+    private static final int MAX_DEPTH = 12;
+    /** Degrees F of daily swing not worth showing. */
+    private static final double MIN_SWING = 3.0;
 
     /** Set while a player-driven reading runs; see {@link #unbudgeted}. */
     private static final ThreadLocal<Boolean> UNBUDGETED = ThreadLocal.withInitial(() -> Boolean.FALSE);
@@ -97,13 +108,51 @@ public final class ClimateSampler {
             LOGGER.warn("crop_climates: getRoughTemperatureAt failed, temperature scoring disabled for this session", ex);
             return OptionalDouble.empty();
         }
-        double fahrenheit = Temperature.convert(mc, Temperature.Units.MC, Temperature.Units.F, true);
+        double fahrenheit = toFahrenheit(mc);
 
         if (CACHE.size() >= CropClimatesConfig.TEMP_CACHE_CAP.get()) {
             evict(now);
         }
         CACHE.put(key, new CacheEntry(now, fahrenheit));
         return OptionalDouble.of(fahrenheit);
+    }
+
+    /**
+     * Roughly the coldest and hottest it gets at {@code pos} over a day, or
+     * {@code null} where that can't be told: the biome's daily swing, moved to
+     * where the current reading {@code nowF} sits in it. Not near a hearth,
+     * which holds the temperature steady, nor deep underground, and not where
+     * the biome hardly swings.
+     */
+    @Nullable
+    public static double[] dailyRangeF(Level level, BlockPos pos, double nowF) {
+        if (!coldSweatAvailable || !dailyRangeAvailable || level.dimensionType().hasFixedTime()
+                || level.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()) - pos.getY() > MAX_DEPTH) {
+            return null;
+        }
+        try {
+            WorldHelper.InsulationSnapshot hearth = WorldHelper.getInsulationAt(level, pos, 20);
+            if (hearth != null && (hearth.heating() > 0 || hearth.cooling() > 0)) {
+                return null;
+            }
+            Holder<Biome> biome = level.getBiome(pos);
+            Pair<Double, Double> range = WorldHelper.getBiomeTemperatureRange(level, biome);
+            double shift = nowF - toFahrenheit(WorldHelper.getBiomeTemperature(level, biome));
+            double lo = toFahrenheit(range.getFirst()) + shift;
+            double hi = toFahrenheit(range.getSecond()) + shift;
+            // A reading up to tempCacheTtl old can sit just outside its own range.
+            lo = Math.min(lo, nowF);
+            hi = Math.max(hi, nowF);
+            return hi - lo < MIN_SWING ? null : new double[]{lo, hi};
+        } catch (RuntimeException | LinkageError ex) {
+            dailyRangeAvailable = false;
+            LOGGER.warn("crop_climates: could not read Cold Sweat's daily temperatures, the Soil Tester won't show them", ex);
+            return null;
+        }
+    }
+
+    private static double toFahrenheit(double mc) {
+        return Temperature.convert(mc, Temperature.Units.MC, Temperature.Units.F, true);
     }
 
     /**

@@ -78,6 +78,13 @@ public final class Regression {
                 .add(new Pending(pos.immutable(), state, cause, band.tree()));
     }
 
+    /** What a plant with this reading is wilting from, or {@code null} if it isn't. */
+    @Nullable
+    public static Cause wilting(ClimateBand band, GrowthGovernor.GrowthReading reading) {
+        return CropClimatesConfig.REGRESSION_ENABLED.get() && band.regresses()
+                ? cause(band, reading, CropClimatesConfig.REGRESSION_FIT_THRESHOLD.get()) : null;
+    }
+
     /** The worse of the two axes, if it is below the threshold. */
     @Nullable
     static Cause cause(ClimateBand band, GrowthGovernor.GrowthReading reading, double threshold) {

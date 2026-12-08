@@ -2,7 +2,6 @@ package com.worldtraveler.cropclimates.report;
 
 import com.mojang.logging.LogUtils;
 import com.worldtraveler.cropclimates.CropClimatesConfig;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
@@ -14,19 +13,20 @@ import net.minecraft.network.chat.MutableComponent;
  * config, so the server sends the names along with the tier.
  */
 public enum Verdict {
-    THRIVING(ChatFormatting.GREEN, "thriving", 0.92, "thriving", "would thrive"),
-    BETTER(ChatFormatting.GREEN, "better", 0.84, "healthy growth", "would grow better than usual"),
-    NORMAL(ChatFormatting.WHITE, "normal", 0.68, "about normal", "would grow about normally"),
-    SLUGGISH(ChatFormatting.YELLOW, "sluggish", 0.40, "sluggish", "would grow sluggishly"),
-    STRUGGLING(ChatFormatting.GOLD, "struggling", 0.16, "struggling", "would struggle"),
-    BARELY_ALIVE(ChatFormatting.RED, "barelyAlive", 0.048, "barely alive", "would struggle to survive"),
+    THRIVING(0x55FF55, "thriving", 0.92, "thriving", "would thrive"),
+    BETTER(0x55FF55, "better", 0.84, "healthy growth", "would grow better than usual"),
+    NORMAL(0xFFFFFF, "normal", 0.68, "about normal", "would grow about normally"),
+    SLUGGISH(0xFFFF55, "sluggish", 0.40, "sluggish", "would grow sluggishly"),
+    STRUGGLING(0xFFAA00, "struggling", 0.16, "struggling", "would struggle"),
+    BARELY_ALIVE(0xFF7755, "barelyAlive", 0.048, "barely alive", "would struggle to survive"),
     /** The bottom tier: everything below every threshold. It has no threshold of its own. */
-    DEAD(ChatFormatting.DARK_RED, "dead", Double.NaN, "effectively dead", "would not survive");
+    DEAD(0xFF4040, "dead", Double.NaN, "effectively dead", "would not survive");
 
     private static final Verdict[] VALUES = values();
     private static volatile boolean warnedOrder;
 
-    public final ChatFormatting color;
+    /** RGB, all bright enough to read on a dark background. */
+    public final int color;
     /** This tier's subsection under {@code [verdicts]} in the config. */
     public final String configKey;
     /** Default threshold as a fraction of growthMax; NaN for {@link #DEAD}. */
@@ -34,7 +34,7 @@ public enum Verdict {
     public final String defaultName;
     public final String defaultTooltipName;
 
-    Verdict(ChatFormatting color, String configKey, double defaultThreshold, String defaultName, String defaultTooltipName) {
+    Verdict(int color, String configKey, double defaultThreshold, String defaultName, String defaultTooltipName) {
         this.color = color;
         this.configKey = configKey;
         this.defaultThreshold = defaultThreshold;
@@ -96,16 +96,16 @@ public enum Verdict {
 
     /** {@link #labelText()} in this tier's colour. Server side only. */
     public MutableComponent label() {
-        return Component.literal(labelText()).withStyle(color);
+        return Component.literal(labelText()).withColor(color);
     }
 
     /** {@link #tooltipText()} in this tier's colour. Server side only. */
     public MutableComponent tooltipLabel() {
-        return Component.literal(tooltipText()).withStyle(color);
+        return Component.literal(tooltipText()).withColor(color);
     }
 
     /** Client side: text the server resolved for tier {@code id}, in that tier's colour. */
     public static MutableComponent styled(int id, String text) {
-        return Component.literal(text).withStyle(byId(id).color);
+        return Component.literal(text).withColor(byId(id).color);
     }
 }

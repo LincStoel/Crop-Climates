@@ -6,7 +6,9 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 /** Client-only mod-bus registration: renderers, standalone models, particle providers. */
 @EventBusSubscriber(modid = CropClimates.MOD_ID, value = Dist.CLIENT)
@@ -26,6 +28,11 @@ public final class ClientSetup {
         event.register(HygrometerRenderer.DIAL_MODEL);
         event.register(HygrometerRenderer.NEEDLE_MODEL);
         event.register(HygrometerRenderer.LIGHT_MODEL);
+    }
+
+    @SubscribeEvent
+    public static void registerGuiLayers(RegisterGuiLayersEvent event) {
+        event.registerAbove(VanillaGuiLayers.CROSSHAIR, PanelHud.LAYER, PanelHud::render);
     }
 
     @SubscribeEvent

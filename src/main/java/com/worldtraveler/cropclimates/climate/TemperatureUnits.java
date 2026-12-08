@@ -99,7 +99,12 @@ public final class TemperatureUnits {
 
     /** "50–80°F" / "10–27°C", rounded. */
     public static String formatRange(double loF, double hiF, CropClimatesConfig.Units units) {
-        return Math.round(fromFahrenheit(loF, units)) + "–" + Math.round(fromFahrenheit(hiF, units)) + symbol(units);
+        return formatRangeBare(loF, hiF, units) + symbol(units);
+    }
+
+    /** "50–80" / "10–27": {@link #formatRange} without the unit, for beside a reading that shows it. */
+    public static String formatRangeBare(double loF, double hiF, CropClimatesConfig.Units units) {
+        return Math.round(fromFahrenheit(loF, units)) + "–" + Math.round(fromFahrenheit(hiF, units));
     }
 
     private static String symbol(CropClimatesConfig.Units units) {

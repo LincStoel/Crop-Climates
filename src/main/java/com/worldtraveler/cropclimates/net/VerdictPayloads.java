@@ -17,9 +17,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * The Alt tooltip's "Here: would thrive" line. The client asks about one item;
@@ -38,8 +36,7 @@ public final class VerdictPayloads {
     /** Where the humidity behind a verdict came from. */
     public enum Where { OUTDOOR, RAINING, GREENHOUSE, UNDERWATER }
 
-    private static final int MAX_REQUESTS_PER_SECOND = 8;
-    private static final Map<UUID, long[]> RATE = new ConcurrentHashMap<>();
+    private static final RateLimit RATE = new RateLimit(8);
 
     private VerdictPayloads() {
     }
@@ -81,21 +78,11 @@ public final class VerdictPayloads {
 
     public static void handleRequest(Request request, IPayloadContext context) {
         context.enqueueWork(() -> {
-            if (!(context.player() instanceof ServerPlayer player) || !allow(player)) {
+            if (!(context.player() instanceof ServerPlayer player) || !RATE.allow(player)) {
                 return;
             }
             PacketDistributor.sendToPlayer(player, verdictFor(player, request.item()));
         });
-    }
-
-    private static boolean allow(ServerPlayer player) {
-        long second = player.serverLevel().getGameTime() / 20;
-        long[] window = RATE.computeIfAbsent(player.getUUID(), k -> new long[]{second, 0});
-        if (window[0] != second) {
-            window[0] = second;
-            window[1] = 0;
-        }
-        return ++window[1] <= MAX_REQUESTS_PER_SECOND;
     }
 
     private static Response verdictFor(ServerPlayer player, ResourceLocation itemId) {
@@ -122,6 +109,6 @@ public final class VerdictPayloads {
     }
 
     public static void forget(UUID player) {
-        RATE.remove(player);
+        RATE.forget(player);
     }
 }

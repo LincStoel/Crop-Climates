@@ -2,6 +2,7 @@ package com.worldtraveler.cropclimates;
 
 import com.worldtraveler.cropclimates.advancement.CropAdvancements;
 import com.worldtraveler.cropclimates.client.CropTooltips;
+import com.worldtraveler.cropclimates.client.PanelHud;
 import com.worldtraveler.cropclimates.climate.BiomeMoisture;
 import com.worldtraveler.cropclimates.climate.ClimateBand;
 import com.worldtraveler.cropclimates.climate.ClimateBands;
@@ -14,6 +15,7 @@ import com.worldtraveler.cropclimates.growth.Regression;
 import com.worldtraveler.cropclimates.item.HygrometerItem;
 import com.worldtraveler.cropclimates.item.SoilTesterItem;
 import com.worldtraveler.cropclimates.net.ClimateSyncPayload;
+import com.worldtraveler.cropclimates.net.PanelPayloads;
 import com.worldtraveler.cropclimates.net.VerdictPayloads;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -105,6 +107,7 @@ public final class CropClimates {
 
     public CropClimates(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.SERVER, CropClimatesConfig.SPEC);
+        container.registerConfig(ModConfig.Type.CLIENT, CropClimatesClientConfig.SPEC);
         modBus.addListener(ModConfigEvent.Loading.class, this::onConfigChanged);
         modBus.addListener(ModConfigEvent.Reloading.class, this::onConfigChanged);
 
@@ -132,7 +135,10 @@ public final class CropClimates {
         // Last, and never for a placement another mod (a claim) cancelled.
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, BlockEvent.EntityPlaceEvent.class, CropAdvancements::onPlace);
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedOutEvent.class,
-                event -> VerdictPayloads.forget(event.getEntity().getUUID()));
+                event -> {
+                    VerdictPayloads.forget(event.getEntity().getUUID());
+                    PanelPayloads.forget(event.getEntity().getUUID());
+                });
     }
 
     private void onLevelTick(LevelTickEvent.Post event) {
@@ -187,14 +193,17 @@ public final class CropClimates {
     }
 
     private void registerPayloads(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar(MOD_ID).versioned("4");
-        // Lambdas, not method references: CropTooltips is client-only and must
-        // not be loaded on a dedicated server just by registering its handlers.
+        var registrar = event.registrar(MOD_ID).versioned("5");
+        // Lambdas, not method references: CropTooltips and PanelHud are client-only and
+        // must not be loaded on a dedicated server just by registering its handlers.
         registrar.playToClient(ClimateSyncPayload.TYPE, ClimateSyncPayload.STREAM_CODEC,
                 (payload, context) -> CropTooltips.handleSync(payload, context));
         registrar.playToServer(VerdictPayloads.Request.TYPE, VerdictPayloads.Request.STREAM_CODEC, VerdictPayloads::handleRequest);
         registrar.playToClient(VerdictPayloads.Response.TYPE, VerdictPayloads.Response.STREAM_CODEC,
                 (payload, context) -> CropTooltips.handleVerdict(payload, context));
+        registrar.playToServer(PanelPayloads.Request.TYPE, PanelPayloads.Request.STREAM_CODEC, PanelPayloads::handleRequest);
+        registrar.playToClient(PanelPayloads.Response.TYPE, PanelPayloads.Response.STREAM_CODEC,
+                (payload, context) -> PanelHud.handle(payload, context));
     }
 
     private void addToCreativeTab(BuildCreativeModeTabContentsEvent event) {

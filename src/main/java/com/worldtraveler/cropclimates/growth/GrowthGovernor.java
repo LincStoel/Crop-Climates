@@ -10,10 +10,13 @@ import com.worldtraveler.cropclimates.greenhouse.Greenhouses;
 import com.worldtraveler.cropclimates.greenhouse.Room;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.BushBlock;
+import net.minecraft.world.level.block.GrowingPlantBlock;
 import net.minecraft.world.level.block.GrowingPlantBodyBlock;
 import net.minecraft.world.level.block.GrowingPlantHeadBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -148,6 +151,32 @@ public final class GrowthGovernor {
         BlockPos pos = entity.blockPosition();
         Level level = entity.level();
         return level.getBlockState(pos).getCollisionShape(level, pos).isEmpty() ? pos : pos.above();
+    }
+
+    /**
+     * The cell a reading is about when a player points at {@code face} of the
+     * block at {@code pos}: that block, if it is a plant or open; otherwise it
+     * is the air against that face (or above it), since inside the ground or a
+     * wall there is never any sun or rain.
+     */
+    public static BlockPos readingCell(Level level, BlockPos pos, Direction face) {
+        if (isOpen(level, pos)) {
+            return pos;
+        }
+        BlockPos beside = pos.relative(face);
+        return face == Direction.UP || isOpen(level, beside) ? beside : pos.above();
+    }
+
+    private static boolean isOpen(Level level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        return ClimateBands.bandFor(state.getBlock()) != null || isPlant(state)
+                || state.getCollisionShape(level, pos).isEmpty();
+    }
+
+    /** Whether a block is recognisably a plant, with a climate band or not. */
+    public static boolean isPlant(BlockState state) {
+        return state.getBlock() instanceof BushBlock || state.getBlock() instanceof GrowingPlantBlock
+                || state.is(BlockTags.CROPS) || state.is(BlockTags.SAPLINGS) || state.is(BlockTags.FLOWERS);
     }
 
     /**

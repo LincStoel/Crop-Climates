@@ -14,6 +14,7 @@ import com.worldtraveler.cropclimates.growth.GrowthGovernor;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.level.Level;
@@ -35,7 +36,7 @@ public final class Reports {
     }
 
     /**
-     * The Soil Tester / {@code /cropclimates explain} report for {@code pos}:
+     * The {@code /cropclimates explain} report for {@code pos}:
      * local climate, and for a governed plant its bands and multiplier.
      */
     public static ClimateReport climate(Level level, BlockPos clicked, Component title, CropClimatesConfig.Units units) {
@@ -51,18 +52,20 @@ public final class Reports {
             return report;
         }
 
-        MutableComponent sunlight = ClimateReport.key("sunlight", ClimateReport.sun(level.canSeeSky(pos), band != null && band.nether()))
+        // The ground itself is always dark and dry: read the air above it.
+        BlockPos open = band != null ? pos : GrowthGovernor.readingCell(level, pos, Direction.UP);
+        MutableComponent sunlight = ClimateReport.key("sunlight", ClimateReport.sun(level.canSeeSky(open), band != null && band.nether()))
                 .withStyle(ChatFormatting.GRAY);
         OptionalDouble tempF = ClimateSampler.temperatureF(level, pos);
 
         if (tempF.isEmpty()) {
-            report.row(biomeName(level, pos));
+            report.row(biomeName(level, pos).withStyle(ChatFormatting.WHITE));
             report.row(ClimateReport.key("temp_unavailable").withStyle(ChatFormatting.GRAY).append("  ").append(sunlight));
             return report;
         }
 
         Room room = Greenhouses.roomAt(level, pos);
-        HumiditySource.Outdoor outdoor = HumiditySource.outdoor(level, pos);
+        HumiditySource.Outdoor outdoor = HumiditySource.outdoor(level, open);
         double humidity = room != null ? room.humidity(level) : outdoor.humidity();
         boolean raining = room == null && outdoor.raining();
         MutableComponent humidityText = band != null
@@ -71,7 +74,7 @@ public final class Reports {
 
         report.row(room != null
                 ? ClimateReport.key("enclosed").withStyle(ChatFormatting.GREEN)
-                : biomeName(level, pos));
+                : biomeName(level, pos).withStyle(ChatFormatting.WHITE));
         String tempText = band != null
                 ? TemperatureUnits.format(tempF.getAsDouble(), band.tempLo(), band.tempHi(), units)
                 : TemperatureUnits.format(tempF.getAsDouble(), units);
@@ -103,7 +106,7 @@ public final class Reports {
     private static void submerged(ClimateReport report, Level level, BlockPos pos, Block block, ClimateBand band,
                                   GrowthGovernor.GrowthReading reading, CropClimatesConfig.Units units) {
         GrowthGovernor.Conditions c = reading.conditions();
-        report.row(biomeName(level, pos));
+        report.row(biomeName(level, pos).withStyle(ChatFormatting.WHITE));
         report.row(ClimateReport.key("conditions",
                 ClimateReport.value(TemperatureUnits.format(c.tempF(), band.tempLo(), band.tempHi(), units)),
                 ClimateReport.pct(c.humidity()))
@@ -120,19 +123,18 @@ public final class Reports {
     }
 
     /** The biome's display name, falling back to its id for biomes without a translation. */
-    private static MutableComponent biomeName(Level level, BlockPos pos) {
+    static MutableComponent biomeName(Level level, BlockPos pos) {
         return level.getBiome(pos).unwrapKey()
                 .map(k -> Component.translatableWithFallback(Util.makeDescriptionId("biome", k.location()),
                         k.location().toString()))
-                .orElseGet(() -> Component.literal("unknown"))
-                .withStyle(ChatFormatting.WHITE);
+                .orElseGet(() -> Component.literal("unknown"));
     }
 
     private static void growthRow(ClimateReport report, double total) {
         double growthMax = CropClimatesConfig.GROWTH_MAX.get();
         Verdict verdict = Verdict.of(total, growthMax);
         report.row("growth",
-                Component.literal(String.format(Locale.ROOT, "%.2f", total)).withStyle(verdict.color),
+                Component.literal(String.format(Locale.ROOT, "%.2f", total)).withColor(verdict.color),
                 bar(total, growthMax, verdict.color),
                 verdict.label());
     }
@@ -160,7 +162,7 @@ public final class Reports {
                 ? ClimateReport.key("conditions", ClimateReport.value(TemperatureUnits.format(tempF.getAsDouble(), units)), humidityText)
                 : ClimateReport.key("hygrometer.humidity", humidityText)).withStyle(ChatFormatting.GRAY);
 
-        MutableComponent biomeRow = biomeName(level, biomePos);
+        MutableComponent biomeRow = biomeName(level, biomePos).withStyle(ChatFormatting.WHITE);
         if (greenhouse) {
             biomeRow = biomeRow.append("   ").append(ClimateReport.key("hygrometer.base",
                     ClimateReport.pct(room.baseHumidity(level))).withStyle(ChatFormatting.GRAY));
@@ -204,10 +206,10 @@ public final class Reports {
     }
 
     /** {@code [||||||....]}: the filled part in the verdict colour, the rest dark grey. */
-    private static MutableComponent bar(double total, double growthMax, ChatFormatting color) {
+    private static MutableComponent bar(double total, double growthMax, int color) {
         int filled = (int) Math.round((Math.min(total, growthMax) / growthMax) * 10);
         return Component.literal("[").withStyle(ChatFormatting.DARK_GRAY)
-                .append(Component.literal("|".repeat(filled)).withStyle(color))
+                .append(Component.literal("|".repeat(filled)).withColor(color))
                 .append(Component.literal(".".repeat(10 - filled)).withStyle(ChatFormatting.DARK_GRAY))
                 .append(Component.literal("]").withStyle(ChatFormatting.DARK_GRAY));
     }

@@ -11,7 +11,7 @@ import java.util.Locale;
 import java.util.function.Consumer;
 
 /**
- * The boxed chat layout shared by the Soil Tester, the Hygrometer and
+ * The boxed chat layout shared by the Hygrometer and
  * {@code /cropclimates explain}:
  * <pre>
  * ┌─ Title ──────────
@@ -22,6 +22,9 @@ import java.util.function.Consumer;
  * </pre>
  */
 public final class ClimateReport {
+
+    /** A humidity rain is raising. Not aqua, which already means "too low". */
+    public static final int RAIN_BLUE = 0x7FB8FF;
 
     private static final int BORDER_LENGTH = 30;
     private static final String BORDER = "─".repeat(BORDER_LENGTH);
@@ -53,7 +56,7 @@ public final class ClimateReport {
         return pct(Math.round(v * 100) + "%", false);
     }
 
-    /** {@link #pct(double)}, blue with a trailing 🌧 while it's raining. */
+    /** {@link #pct(double)}, light blue with a trailing 🌧 while it's raining. */
     public static MutableComponent pct(double v, boolean raining) {
         return pct(Math.round(v * 100) + "%", raining);
     }
@@ -67,7 +70,7 @@ public final class ClimateReport {
     }
 
     private static MutableComponent pct(String text, boolean raining) {
-        MutableComponent c = Component.literal(text).withStyle(raining ? ChatFormatting.BLUE : ChatFormatting.WHITE);
+        MutableComponent c = Component.literal(text).withColor(raining ? RAIN_BLUE : 0xFFFFFF);
         return raining ? c.append(" 🌧") : c;
     }
 

@@ -31,7 +31,7 @@ public final class CropAdvancements {
 
     /** "Hygrometer? I hardly know her!" - a hygrometer a player hung sealed a new greenhouse. */
     public static final ResourceLocation GREENHOUSE = id("greenhouse");
-    /** "Soiled it!" - the Soil Tester used on a crop. */
+    /** "Soiled it!" - the Soil Tester's panel showed a crop's reading. */
     public static final ResourceLocation SOILED_IT = id("soiled_it");
     /** "Thriving!" - planted where its verdict is thriving or healthy growth. */
     public static final ResourceLocation THRIVING = id("thriving");
