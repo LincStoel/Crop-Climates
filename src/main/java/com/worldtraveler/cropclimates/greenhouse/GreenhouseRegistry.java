@@ -77,7 +77,7 @@ public final class GreenhouseRegistry extends SavedData {
     private static final int MAX_BACKOFF = 4;
     private static final int PERIODIC_CHECK = 20;
 
-    /** {@code CREATED}: its own scan sealed a new greenhouse. {@code JOINED}: it was hung in one. */
+    /** {@code CREATED}: it hung in a room that sealed as a new greenhouse. {@code JOINED}: it was hung in an existing one. */
     private enum News { CREATED, JOINED, RESCANNED }
 
     /** A hygrometer that is now part of a greenhouse, and the player to tell. */
@@ -462,7 +462,8 @@ public final class GreenhouseRegistry extends SavedData {
             if (probe.room == null) {
                 Room existing = cellIndex.get(probe.pos.asLong());
                 if (existing != null && probes.containsKey(existing.anchor)) {
-                    join(probe, existing);
+                    join(probe, existing, false);
+                    oweNews(existing);
                     setDirty();
                     announce(level);
                     activeScan = null;
@@ -533,9 +534,7 @@ public final class GreenhouseRegistry extends SavedData {
         boolean changed;
         if (result == RoomScan.Status.ENCLOSED) {
             changed = installRoom(probe, scan, now);
-            if (probe.placer != null) {
-                announcements.add(new Announcement(probe.id, probe.placer, News.CREATED));
-            }
+            oweNews(probe.room);
             if (notify != null && !notify.equals(probe.placer)) {
                 announcements.add(new Announcement(probe.id, notify, News.RESCANNED));
             }
@@ -623,7 +622,7 @@ public final class GreenhouseRegistry extends SavedData {
 
     /**
      * Tells each player whose hygrometer is now part of a greenhouse, and
-     * grants the greenhouse advancement when one they hung sealed a new one.
+     * grants the greenhouse advancement when one they hung was there as it sealed.
      * A placer who is offline is told after a later rescan instead.
      */
     private void announce(ServerLevel level) {
@@ -635,13 +634,26 @@ public final class GreenhouseRegistry extends SavedData {
             }
             player.sendSystemMessage(ClimateReport.key("hygrometer.sealed_message", ClimateReport.value(probe.room.size()),
                     ClimateReport.pct(probe.room.humidity(level))).withStyle(ChatFormatting.GREEN));
-            if (a.news() == News.CREATED) {
+            if (a.news() != News.RESCANNED) {
                 probe.placer = null;
                 setDirty();
+            }
+            if (a.news() == News.CREATED) {
                 CropAdvancements.award(player, CropAdvancements.GREENHOUSE);
             }
         }
         announcements.clear();
+    }
+
+    /** Queues the news for everyone who hung a hygrometer in this greenhouse and has not heard yet. */
+    private void oweNews(Room room) {
+        for (UUID memberId : room.members) {
+            Probe member = probes.get(memberId);
+            if (member != null && member.placer != null) {
+                announcements.add(new Announcement(member.id, member.placer,
+                        member.founder || member.isAnchor() ? News.CREATED : News.JOINED));
+            }
+        }
     }
 
     /** Spreads routine rescans out so rooms placed together do not rescan together. */
@@ -653,7 +665,8 @@ public final class GreenhouseRegistry extends SavedData {
     private boolean installRoom(Probe anchor, RoomScan scan, long now) {
         Room room = anchor.isAnchor() ? anchor.room : null;
         boolean changed = false;
-        if (room == null) {
+        boolean created = room == null;
+        if (created) {
             leaveRoom(anchor, true);
             room = new Room(UUID.randomUUID());
             rooms.put(room.id, room);
@@ -711,7 +724,8 @@ public final class GreenhouseRegistry extends SavedData {
                 if (probe.room != null) {
                     probe.room.members.remove(probe.id);
                 }
-                join(probe, room);
+                // Only one that was in no greenhouse helped found this one.
+                join(probe, room, created && probe.status != GreenhouseStatus.GREENHOUSE);
                 changed = true;
             }
         }
@@ -786,21 +800,18 @@ public final class GreenhouseRegistry extends SavedData {
         cellIndex.remove(cell);
     }
 
-    private void join(Probe probe, Room room) {
+    /** @param founder whether the room has only just become a greenhouse, with this hygrometer in it */
+    private void join(Probe probe, Room room, boolean founder) {
         if (probe.footprint != null && !probe.id.equals(room.anchor)) {
             removeFootprint(probe);
         }
         probe.room = room;
         probe.status = GreenhouseStatus.GREENHOUSE;
-        // A room's own anchor comes through here too, as the room is installed:
-        // finish() announces that one, as having sealed it.
-        if (!probe.id.equals(room.anchor)) {
-            if (probe.placer != null) {
-                announcements.add(new Announcement(probe.id, probe.placer, News.JOINED));
-            } else if (probe.notify != null) {
-                announcements.add(new Announcement(probe.id, probe.notify, News.RESCANNED));
-            }
-            probe.placer = null;
+        probe.founder = founder;
+        // Whoever hung it hears through oweNews(). A room's own anchor comes
+        // through here too, as the room is installed: finish() announces that one.
+        if (!probe.id.equals(room.anchor) && probe.placer == null && probe.notify != null) {
+            announcements.add(new Announcement(probe.id, probe.notify, News.RESCANNED));
         }
         probe.notify = null;
         probe.placed = false;
@@ -936,6 +947,7 @@ public final class GreenhouseRegistry extends SavedData {
             entry.putString("Status", probe.status.name());
             if (probe.placer != null) {
                 entry.putUUID("Placer", probe.placer);
+                entry.putBoolean("Founder", probe.founder);
             }
             probeList.add(entry);
         }
@@ -976,6 +988,7 @@ public final class GreenhouseRegistry extends SavedData {
             NbtUtils.readBlockPos(entry, "Support").ifPresent(support -> registry.setSupport(probe, support));
             if (entry.hasUUID("Placer")) {
                 probe.placer = entry.getUUID("Placer");
+                probe.founder = entry.getBoolean("Founder");
             }
             if (entry.hasUUID("Room")) {
                 Room room = registry.rooms.get(entry.getUUID("Room"));

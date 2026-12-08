@@ -40,8 +40,10 @@ public final class BoneMeal {
                 return;
             }
             event.getStack().shrink(1);
-            // Not "successful": that would sparkle green as if it had worked.
-            event.setSuccessful(false);
+            // For a player, not "successful": that would sparkle green as if it had
+            // worked. Automation takes failure to mean nothing was used and tries
+            // again at once (a farmer villager every tick), so it is told it worked.
+            event.setSuccessful(event.getPlayer() == null || event.getPlayer().isFakePlayer());
             Regression.Cause cause = Regression.offBand(band, reading);
             ParticleOptions particle = cause == null ? ParticleTypes.SMOKE : cause.particle();
             level.sendParticles(particle, pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5, 8, 0.3, 0.25, 0.3, 0.0);

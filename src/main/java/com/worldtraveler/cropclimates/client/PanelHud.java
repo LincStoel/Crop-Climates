@@ -90,6 +90,7 @@ public final class PanelHud {
 
     // ---------------------------------------------------------------- asking
 
+    /** Asks even with the panel turned off: the request is also what earns the Soil Tester's advancement. */
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
         sinceRequest++;
@@ -119,8 +120,7 @@ public final class PanelHud {
 
     @Nullable
     private static PanelPayloads.Target lookingAt(Minecraft mc) {
-        if (mc.player == null || mc.level == null || mc.getConnection() == null || mc.player.isSpectator()
-                || !CropClimatesClientConfig.PANEL_ENABLED.get()) {
+        if (mc.player == null || mc.level == null || mc.getConnection() == null || mc.player.isSpectator()) {
             return null;
         }
         HitResult hit = mc.hitResult;
@@ -152,7 +152,7 @@ public final class PanelHud {
     public static void render(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         Panel p = panel;
-        if (p == null || mc.options.hideGui || mc.getDebugOverlay().showDebugScreen()
+        if (p == null || !CropClimatesClientConfig.PANEL_ENABLED.get() || mc.options.hideGui || mc.getDebugOverlay().showDebugScreen()
                 || (mc.screen != null && !(mc.screen instanceof ChatScreen))) {
             return;
         }

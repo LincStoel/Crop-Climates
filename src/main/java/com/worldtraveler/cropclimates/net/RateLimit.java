@@ -1,5 +1,6 @@
 package com.worldtraveler.cropclimates.net;
 
+import net.minecraft.Util;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.Map;
@@ -17,7 +18,8 @@ final class RateLimit {
     }
 
     boolean allow(ServerPlayer player) {
-        long second = player.serverLevel().getGameTime() / 20;
+        // Real time: game time stands still during /tick freeze.
+        long second = Util.getMillis() / 1000;
         long[] window = windows.computeIfAbsent(player.getUUID(), k -> new long[]{second, 0});
         if (window[0] != second) {
             window[0] = second;

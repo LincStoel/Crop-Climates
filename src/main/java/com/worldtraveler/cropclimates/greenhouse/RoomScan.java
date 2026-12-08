@@ -202,15 +202,19 @@ public final class RoomScan {
         return hole.equals(origin) ? exposed : hole;
     }
 
-    /** Whether something stops the air on all four sides of a cell. */
+    /** Whether something stops the air on all four sides of a cell. Unloaded chunks do not count as walls. */
     private boolean walledIn(BlockPos pos) {
         for (Direction dir : Direction.Plane.HORIZONTAL) {
             BlockPos at = pos;
-            for (int i = 0; passes(at, dir); i++) {
-                at = at.relative(dir);
-                if (i >= HOLE_REACH || !cells.isLoaded(at)) {
+            for (int i = 0; ; i++) {
+                BlockPos next = at.relative(dir);
+                if (i > HOLE_REACH || !cells.isLoaded(next)) {
                     return false;
                 }
+                if (!passes(at, dir)) {
+                    break;
+                }
+                at = next;
             }
         }
         return true;

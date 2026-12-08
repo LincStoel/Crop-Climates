@@ -241,6 +241,24 @@ class RoomScanTest {
     }
 
     @Test
+    void leakInTheWallBesideUnloadedChunksIsStillTheWall() {
+        Set<BlockPos> solid = sealedRoom(4, 5);
+        BlockPos hole = new BlockPos(4, 2, 1);
+        solid.remove(hole);
+        // Outside the hole: walls to the north and south, unloaded chunks to the east.
+        for (int y = 0; y <= 5; y++) {
+            for (int x = 5; x <= 8; x++) {
+                solid.add(new BlockPos(x, y, 0));
+                solid.add(new BlockPos(x, y, 2));
+            }
+        }
+        RoomScan scan = new RoomScan(ORIGIN, stepsFollowingOpenCells(solid),
+                cells(solid, p -> p.getX() > 4, Set.of(), p -> p.getX() <= 8), LIMITS);
+        assertEquals(RoomScan.Status.LEAKED, run(scan));
+        assertEquals(hole, scan.leak());
+    }
+
+    @Test
     void hangingInTheOpenLeaksAtTheOriginAndSealedRoomsNowhere() {
         RoomScan open = new RoomScan(ORIGIN, stepsFollowingOpenCells(Set.of()), cells(Set.of(), p -> true), LIMITS);
         assertEquals(RoomScan.Status.LEAKED, run(open));

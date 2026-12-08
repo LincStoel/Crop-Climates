@@ -4,6 +4,7 @@ import com.worldtraveler.cropclimates.CropClimatesConfig;
 import com.worldtraveler.cropclimates.climate.ClimateBands;
 import com.mojang.logging.LogUtils;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.level.block.CropGrowEvent;
@@ -67,7 +68,7 @@ public final class CropGrowHandlers {
             // Another listener already replaced the plant this tick (Overweight
             // Farming turns a crop into a giant from this same event). Forcing
             // GROW now would let vanilla write the next crop stage over it.
-            if (level.getBlockState(pos) != event.getState()) {
+            if (!stillThere(level, pos, event.getState())) {
                 return;
             }
             if (forcing) {
@@ -86,6 +87,28 @@ public final class CropGrowHandlers {
         } catch (RuntimeException ex) {
             fail("CropGrowEvent.Pre", ex);
         }
+    }
+
+    /**
+     * Whether the plant a Pre event is about is still in the world. The event's
+     * position is usually the plant's own, but cactus, kelp and vines fire it
+     * at the empty cell they are about to grow into.
+     */
+    private static boolean stillThere(ServerLevel level, BlockPos pos, BlockState plant) {
+        BlockState there = level.getBlockState(pos);
+        if (there == plant) {
+            return true;
+        }
+        if (!there.canBeReplaced()) {
+            return false;
+        }
+        for (Direction dir : Direction.values()) {
+            BlockPos beside = pos.relative(dir);
+            if (level.isLoaded(beside) && level.getBlockState(beside) == plant) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static void onPost(CropGrowEvent.Post event) {

@@ -82,10 +82,16 @@ public final class Regression {
                 .add(new Pending(pos.immutable(), state, cause, band.tree()));
     }
 
-    /** What a plant with this reading is wilting from, or {@code null} if it isn't. */
+    /**
+     * What the plant at {@code pos} is wilting from, or {@code null} if it
+     * isn't - including when it can't: a ripe crop no longer ticks, and a
+     * sapling on the wrong soil has nothing to lose.
+     */
     @Nullable
-    public static Cause wilting(ClimateBand band, GrowthGovernor.GrowthReading reading) {
+    public static Cause wilting(Level level, BlockPos pos, BlockState state, ClimateBand band,
+                                GrowthGovernor.GrowthReading reading) {
         return CropClimatesConfig.REGRESSION_ENABLED.get() && band.regresses()
+                && state.isRandomlyTicking() && regressed(level, pos, state, band.tree()) != null
                 ? cause(band, reading, CropClimatesConfig.REGRESSION_FIT_THRESHOLD.get()) : null;
     }
 

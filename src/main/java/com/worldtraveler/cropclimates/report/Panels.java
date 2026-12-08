@@ -142,7 +142,7 @@ public final class Panels {
                     band.nether() ? key("wants_shade") : CommonComponents.EMPTY, Panel.Mark.of(sunOk)));
         }
 
-        Regression.Cause wilting = Regression.wilting(band, reading);
+        Regression.Cause wilting = Regression.wilting(level, pos, state, band, reading);
         if (wilting != null) {
             rows.add(Panel.Row.note(key("wilting." + wilting.name().toLowerCase(Locale.ROOT)).withColor(BAD)));
         }

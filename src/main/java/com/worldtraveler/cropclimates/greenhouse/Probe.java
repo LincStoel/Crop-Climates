@@ -41,12 +41,17 @@ final class Probe {
     /** Whether {@link #notify} just placed it, rather than asking for a rescan. */
     boolean placed;
     /**
-     * Who hung it, until it first becomes part of a greenhouse: however long
+     * Who hung it, until they hear it is part of a greenhouse: however long
      * the room took to seal, that is when they get the news and the
      * advancement. Saved.
      */
     @Nullable
     UUID placer;
+    /**
+     * Whether it was already hanging in its room when that room first sealed,
+     * which earns {@link #placer} the advancement. Saved along with the placer.
+     */
+    boolean founder;
     /** Where the last scan saw the sky; {@link #pos} itself when it simply hangs outdoors. Not saved. */
     @Nullable
     BlockPos leak;

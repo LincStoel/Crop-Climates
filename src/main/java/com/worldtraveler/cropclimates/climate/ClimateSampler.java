@@ -60,6 +60,8 @@ public final class ClimateSampler {
 
     /** Blocks under the surface beyond which the day's swing no longer reaches. */
     private static final int MAX_DEPTH = 12;
+    /** How many chunks out to look for hearths; the same as Cold Sweat itself. */
+    private static final int HEARTH_CHUNKS = 2;
     /** Degrees F of daily swing not worth showing. */
     private static final double MIN_SWING = 3.0;
 
@@ -131,7 +133,7 @@ public final class ClimateSampler {
             return null;
         }
         try {
-            WorldHelper.InsulationSnapshot hearth = WorldHelper.getInsulationAt(level, pos, 20);
+            WorldHelper.InsulationSnapshot hearth = WorldHelper.getInsulationAt(level, pos, HEARTH_CHUNKS);
             if (hearth != null && (hearth.heating() > 0 || hearth.cooling() > 0)) {
                 return null;
             }
@@ -181,6 +183,7 @@ public final class ClimateSampler {
         budgetTick = Long.MIN_VALUE;
         budgetSpent.set(0);
         coldSweatAvailable = true; // a failed read disables scoring until the server stops
+        dailyRangeAvailable = true;
     }
 
     public static int cacheSize() {
