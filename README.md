@@ -4,7 +4,7 @@
 
 Every plant has a temperature and humidity range that it grows best in. Plant your crops somewhere that matches and it will grow well. Plant your crops somewhere hostile and growth slows to a crawl. Plant your crops far enough outside their range and they will start to wilt. Temperature is read live from Cold Sweat, so the biome, altitude, time of day, local temperature, etc. all affect how a farm grows. Additionally, crop climates implements a humidity system that builds on top of Minecraft's humidity allowing for greenhouses (enclosed spaces with a hygrometer) to modulate humidity to suit your crop's needs.
 
-Minecraft 1.21.1 · NeoForge · requires Cold Sweat 2.4.3+
+Minecraft 1.21.1 · NeoForge · requires Cold Sweat 2.4.3+ · [Changelog](CHANGELOG.md)
 
 ---
 
@@ -13,10 +13,10 @@ Minecraft 1.21.1 · NeoForge · requires Cold Sweat 2.4.3+
 - **Climate-driven growth.** Each crop, sapling and growable plant has its own ideal temperature and humidity band. How well its environment matches scales growth from a small bonus (1.25× vanilla at the center of both bands) down to nearly nothing.
 - **Wilting.** Plants far outside their band slowly lose growth stages, with their own particle effect. Saplings that wilt all the way die off into a dead bush, crops eventually wither and break.
 - **Weather and sky.** Rain raises humidity for crops it actually falls on, meaning that open air crops contend with a more variable humidity. However, crops that can't see the sky grow a little slower since they aren't receiving true sunlight. Nether crops work the other way round and are penalized under open sky.
-- **Greenhouses.** Hang a **Hygrometer** inside a sealed room to turn it into a greenhouse allowing you to control the humidity by placing water, lava, as well as wet and dry sponges. Water and wet sponges humidify the room, lava and dry sponges dry it out.
+- **Greenhouses.** Hang a **Hygrometer** inside a sealed room to turn it into a greenhouse allowing you to control the humidity by placing water, lava, as well as wet and dry sponges. Water, water cauldrons and wet sponges humidify the room; lava, fire, campfires, concrete powder and dry sponges dry it out. Use a name tag on the Hygrometer to name the greenhouse; craft the Hygrometer by itself to clear the name.
 - **Bone meal.** Bone meal only works as often as the climate allows: on a crop growing at 0.3×, about 3 uses in 10 (`bonemealFollowsClimate` turns this off).
 - **Soil Tester.** Hold it in either hand and look at a crop to see its temperature, humidity, sunlight and growth rate, and what it wants instead, in a panel beside the crosshair.
-- **Hygrometer readout.** Look at a Hygrometer, whatever you're holding, to see what each water, lava and sponge does to the greenhouse, or where the room is leaking.
+- **Hygrometer readout.** Look at a Hygrometer, whatever you're holding, to see what each source does to the greenhouse's humidity, or where the room is leaking. Right-click it to puff particles at the leak, or shift-right-click to rescan the room.
 - **Tooltips.** Hold Alt over a seed or sapling to see its ideal conditions and whether it would thrive or struggle where you're standing right now, and why. Blocks that change a greenhouse's humidity say so too.
 - **Commands.** `/cropclimates explain <pos>` breaks down why a plant is growing the way it is, `/cropclimates audit` lists crop-like blocks from your mods that have no climate band yet, and `/cropclimates status` shows the mod's current state.
 - **Advancements.** Custom advancements commemorate your crop growing exploits.
@@ -91,8 +91,11 @@ Almost every number in the mod is exposed in the server config, including:
 - whether plants wilt, how far outside their band, and how quickly
 - greenhouse size limits, humidity strength, and drip and dust effects
 - the growth tiers shown by the Soil Tester, tooltips, and Jade readout
+- whether bone meal follows the climate
 - a blacklist of blocks or block tags the mod should leave alone
 - cache sizes and per-tick budgets for servers that want to tune performance
+
+Each player can also move the reading panel or turn it off in `crop_climates-client.toml`.
 
 ## Performance
 
