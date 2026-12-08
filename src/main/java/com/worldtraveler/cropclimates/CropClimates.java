@@ -232,7 +232,7 @@ public final class CropClimates {
         for (Map.Entry<Item, ClimateBand> entry : ClimateBands.itemBands().entrySet()) {
             ClimateBand band = entry.getValue();
             bands.put(BuiltInRegistries.ITEM.getKey(entry.getKey()),
-                    new ClimateSyncPayload.TipBand(band.tempLo(), band.tempHi(), band.moistLo(), band.moistHi(), band.tree(), band.aquatic()));
+                    new ClimateSyncPayload.TipBand(band.tempLo(), band.tempHi(), band.moistLo(), band.moistHi(), band.tree(), band.aquatic(), band.nether()));
         }
         Set<ResourceLocation> blocks = new HashSet<>();
         for (Block block : ClimateBands.blockBands().keySet()) {

@@ -24,22 +24,22 @@ import java.util.Set;
 public record ClimateSyncPayload(Map<ResourceLocation, TipBand> bands, Set<ResourceLocation> blocks)
         implements CustomPacketPayload {
 
-    /**
-     * Everything {@code CropTooltips} needs: rounded bands plus the tree and
-     * aquatic flags. Six component/getter pairs is exactly what
-     * {@link StreamCodec#composite} tops out at - the next field forces a
-     * hand-written codec.
-     */
-    public record TipBand(double tempLo, double tempHi, double moistLo, double moistHi, boolean tree, boolean aquatic) {
-        public static final StreamCodec<ByteBuf, TipBand> STREAM_CODEC = StreamCodec.composite(
-                ByteBufCodecs.DOUBLE, TipBand::tempLo,
-                ByteBufCodecs.DOUBLE, TipBand::tempHi,
-                ByteBufCodecs.DOUBLE, TipBand::moistLo,
-                ByteBufCodecs.DOUBLE, TipBand::moistHi,
-                ByteBufCodecs.BOOL, TipBand::tree,
-                ByteBufCodecs.BOOL, TipBand::aquatic,
-                TipBand::new
-        );
+    /** Everything {@code CropTooltips} needs: the bands plus the tree, aquatic and nether flags. */
+    public record TipBand(double tempLo, double tempHi, double moistLo, double moistHi,
+                          boolean tree, boolean aquatic, boolean nether) {
+        // By hand: StreamCodec.composite tops out at six fields.
+        public static final StreamCodec<ByteBuf, TipBand> STREAM_CODEC = StreamCodec.of(
+                (buf, band) -> {
+                    buf.writeDouble(band.tempLo);
+                    buf.writeDouble(band.tempHi);
+                    buf.writeDouble(band.moistLo);
+                    buf.writeDouble(band.moistHi);
+                    buf.writeBoolean(band.tree);
+                    buf.writeBoolean(band.aquatic);
+                    buf.writeBoolean(band.nether);
+                },
+                buf -> new TipBand(buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readDouble(),
+                        buf.readBoolean(), buf.readBoolean(), buf.readBoolean()));
     }
 
     public static final Type<ClimateSyncPayload> TYPE =
