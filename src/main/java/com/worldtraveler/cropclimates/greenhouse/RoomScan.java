@@ -72,6 +72,8 @@ public final class RoomScan {
     public record Limits(int maxInterior, int minInterior) {
     }
 
+    /** How far {@link #findHole} looks for walls and a roof. */
+    private static final int HOLE_REACH = 64;
     private static final Direction[] DIRECTIONS = Direction.values();
 
     private final BlockPos origin;
@@ -131,7 +133,7 @@ public final class RoomScan {
                 fans.add(pos.asLong());
             }
             if (cells.isOpen(pos) && cells.seesSky(pos)) {
-                leak = pos;
+                leak = findHole(pos, inDir);
                 return finish(Status.LEAKED);
             }
 
@@ -174,6 +176,52 @@ public final class RoomScan {
         return status;
     }
 
+    /**
+     * The hole that lets {@code exposed}, the first cell found to see the sky,
+     * see it. Under a hole in the roof that cell can be anywhere below the
+     * hole, so this climbs to where the roof is over the covered cell the scan
+     * came from. Through a hole in a wall it is the first cell outside, and
+     * the hole is the cell before it.
+     */
+    private BlockPos findHole(BlockPos exposed, Direction inDir) {
+        if (exposed.equals(origin) || inDir.getAxis().isVertical()) {
+            return exposed;
+        }
+        BlockPos covered = exposed.relative(inDir.getOpposite());
+        BlockPos hole = exposed;
+        if (!walledIn(exposed)) {
+            hole = covered;
+        } else {
+            for (int up = 0; up <= HOLE_REACH; up++) {
+                if (!passes(covered.above(up), Direction.UP)) {
+                    hole = exposed.above(up);
+                    break;
+                }
+            }
+        }
+        return hole.equals(origin) ? exposed : hole;
+    }
+
+    /** Whether something stops the air on all four sides of a cell. */
+    private boolean walledIn(BlockPos pos) {
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
+            BlockPos at = pos;
+            for (int i = 0; passes(at, dir); i++) {
+                at = at.relative(dir);
+                if (i >= HOLE_REACH || !cells.isLoaded(at)) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /** Whether air moving in {@code dir} goes on through the cell. A wall lets it in, but not out. */
+    private boolean passes(BlockPos pos, Direction dir) {
+        BlockPos next = pos.relative(dir);
+        return cells.isLoaded(next) && steps.canStep(pos, dir, next, dir);
+    }
+
     private Status finish(Status result) {
         status = result;
         queue.clear();
@@ -194,7 +242,7 @@ public final class RoomScan {
         return status;
     }
 
-    /** The cell that saw the sky, when {@link Status#LEAKED}. The origin itself means it was never indoors. */
+    /** The hole, when {@link Status#LEAKED}: see {@link #findHole}. The origin itself means it was never indoors. */
     @Nullable
     public BlockPos leak() {
         return leak;

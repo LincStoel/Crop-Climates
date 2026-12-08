@@ -1,6 +1,7 @@
 package com.worldtraveler.cropclimates.greenhouse;
 
 import com.mojang.logging.LogUtils;
+import com.worldtraveler.cropclimates.CropClimates;
 import com.worldtraveler.cropclimates.CropClimatesConfig;
 import com.worldtraveler.cropclimates.CropClimatesTags;
 import com.worldtraveler.cropclimates.advancement.CropAdvancements;
@@ -12,7 +13,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.SectionPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
@@ -615,10 +615,10 @@ public final class GreenhouseRegistry extends SavedData {
         }
     }
 
-    /** A puff of air escaping where a room is open to the sky. */
+    /** A lingering puff where a room is open to the sky. */
     public static void puff(ServerLevel level, BlockPos leak) {
-        level.sendParticles(ParticleTypes.CLOUD, leak.getX() + 0.5, leak.getY() + 0.5, leak.getZ() + 0.5,
-                12, 0.25, 0.25, 0.25, 0.04);
+        level.sendParticles(CropClimates.GREENHOUSE_LEAK.get(), leak.getX() + 0.5, leak.getY() + 0.5, leak.getZ() + 0.5,
+                16, 0.2, 0.15, 0.2, 0.0);
     }
 
     /**

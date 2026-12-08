@@ -102,6 +102,7 @@ public final class CropClimates {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> WILT_DRY = particle("wilt_dry");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> WILT_WET = particle("wilt_wet");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> GREENHOUSE_DUST = particle("greenhouse_dust");
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> GREENHOUSE_LEAK = particle("greenhouse_leak");
 
     private static DeferredHolder<ParticleType<?>, SimpleParticleType> particle(String name) {
         return PARTICLES.register(name, () -> new SimpleParticleType(false));
