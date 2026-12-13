@@ -1,0 +1,778 @@
+{
+ "allium_flower_bush": {
+  "hook": "randomTick",
+  "humidity": [
+   0.2,
+   0.7
+  ],
+  "temperature": [
+   45,
+   85
+  ],
+  "tree": true
+ },
+ "aloe_vera": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "temperature": [
+   60,
+   130
+  ],
+  "tree": false
+ },
+ "apple_fruit": {
+  "hook": "randomTick",
+  "humidity": [
+   0.5,
+   1
+  ],
+  "temperature": [
+   45,
+   82
+  ],
+  "tree": false
+ },
+ "araucaria_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.5
+  ],
+  "temperature": [
+   55,
+   100
+  ],
+  "tree": true
+ },
+ "aspen_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.35,
+   0.95
+  ],
+  "temperature": [
+   20,
+   72
+  ],
+  "tree": true
+ },
+ "baobab_fruit": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.4
+  ],
+  "temperature": [
+   65,
+   105
+  ],
+  "tree": false
+ },
+ "baobab_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.4
+  ],
+  "temperature": [
+   65,
+   108
+  ],
+  "tree": true
+ },
+ "blue_enchanted_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.5,
+   1
+  ],
+  "temperature": [
+   45,
+   82
+  ],
+  "tree": true
+ },
+ "blue_glowcane": {
+  "hook": "randomTick",
+  "humidity": [
+   0.35,
+   0.75
+  ],
+  "item": "biomeswevegone:blue_glowcane_shoot",
+  "temperature": [
+   55,
+   85
+  ],
+  "tree": false
+ },
+ "blue_spruce_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.2,
+   0.95
+  ],
+  "temperature": [
+   0,
+   65
+  ],
+  "tree": true
+ },
+ "blueberry_bush": {
+  "hook": "CropGrowEvent",
+  "humidity": [
+   0.3,
+   0.9
+  ],
+  "item": "biomeswevegone:blueberries",
+  "temperature": [
+   10,
+   84
+  ],
+  "tree": false
+ },
+ "brown_birch_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.3,
+   0.9
+  ],
+  "temperature": [
+   28,
+   80
+  ],
+  "tree": true
+ },
+ "brown_oak_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.25,
+   0.9
+  ],
+  "temperature": [
+   25,
+   80
+  ],
+  "tree": true
+ },
+ "brown_zelkova_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.45,
+   1
+  ],
+  "temperature": [
+   28,
+   75
+  ],
+  "tree": true
+ },
+ "cattail_sprout": {
+  "hook": "randomTick",
+  "humidity": [
+   0.7,
+   1
+  ],
+  "temperature": [
+   50,
+   90
+  ],
+  "tree": false
+ },
+ "cika_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.3,
+   0.8
+  ],
+  "temperature": [
+   28,
+   68
+  ],
+  "tree": true
+ },
+ "cypress_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.65,
+   1
+  ],
+  "temperature": [
+   50,
+   90
+  ],
+  "tree": true
+ },
+ "ebony_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.55,
+   1
+  ],
+  "temperature": [
+   55,
+   92
+  ],
+  "tree": true
+ },
+ "fir_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.35,
+   1
+  ],
+  "temperature": [
+   0,
+   68
+  ],
+  "tree": true
+ },
+ "firecracker_flower_bush": {
+  "hook": "randomTick",
+  "humidity": [
+   0.1,
+   0.6
+  ],
+  "temperature": [
+   75,
+   125
+  ],
+  "tree": true
+ },
+ "fluorescent_cattail_sprout": {
+  "hook": "randomTick",
+  "humidity": [
+   0.7,
+   1
+  ],
+  "temperature": [
+   50,
+   90
+  ],
+  "tree": false
+ },
+ "green_apple_fruit": {
+  "hook": "randomTick",
+  "humidity": [
+   0.5,
+   1
+  ],
+  "temperature": [
+   30,
+   68
+  ],
+  "tree": false
+ },
+ "green_enchanted_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.5,
+   1
+  ],
+  "temperature": [
+   45,
+   82
+  ],
+  "tree": true
+ },
+ "green_glowcane": {
+  "hook": "randomTick",
+  "humidity": [
+   0.35,
+   0.75
+  ],
+  "item": "biomeswevegone:green_glowcane_shoot",
+  "temperature": [
+   55,
+   85
+  ],
+  "tree": false
+ },
+ "holly_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.25,
+   0.95
+  ],
+  "temperature": [
+   0,
+   60
+  ],
+  "tree": true
+ },
+ "indigo_jacaranda_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.25,
+   0.75
+  ],
+  "temperature": [
+   50,
+   92
+  ],
+  "tree": true
+ },
+ "ironwood_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.35
+  ],
+  "temperature": [
+   65,
+   105
+  ],
+  "tree": true
+ },
+ "jacaranda_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.25,
+   0.75
+  ],
+  "temperature": [
+   50,
+   92
+  ],
+  "tree": true
+ },
+ "mahogany_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.6,
+   1
+  ],
+  "temperature": [
+   60,
+   95
+  ],
+  "tree": true
+ },
+ "maple_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.27,
+   0.87
+  ],
+  "temperature": [
+   31,
+   85
+  ],
+  "tree": true
+ },
+ "oddion_crop": {
+  "hook": "randomTick",
+  "humidity": [
+   0.2,
+   0.75
+  ],
+  "item": "biomeswevegone:oddion_bulb",
+  "temperature": [
+   50,
+   82
+  ],
+  "tree": false
+ },
+ "orange_birch_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.35,
+   1
+  ],
+  "temperature": [
+   20,
+   75
+  ],
+  "tree": true
+ },
+ "orange_oak_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.25,
+   0.9
+  ],
+  "temperature": [
+   25,
+   80
+  ],
+  "tree": true
+ },
+ "orange_spruce_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.5
+  ],
+  "temperature": [
+   35,
+   85
+  ],
+  "tree": true
+ },
+ "orchard_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.45,
+   1
+  ],
+  "temperature": [
+   45,
+   82
+  ],
+  "tree": true
+ },
+ "pale_pumpkin_stem": {
+  "hook": "CropGrowEvent",
+  "humidity": [
+   0.3,
+   0.9
+  ],
+  "item": "biomeswevegone:pale_pumpkin_seeds",
+  "temperature": [
+   45,
+   80
+  ],
+  "tree": false
+ },
+ "palm_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.2,
+   0.7
+  ],
+  "temperature": [
+   55,
+   95
+  ],
+  "tree": true
+ },
+ "palo_verde_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "temperature": [
+   70,
+   125
+  ],
+  "tree": true
+ },
+ "pine_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.05,
+   0.8
+  ],
+  "temperature": [
+   20,
+   95
+  ],
+  "tree": true
+ },
+ "pink_allium_flower_bush": {
+  "hook": "randomTick",
+  "humidity": [
+   0.2,
+   0.7
+  ],
+  "temperature": [
+   45,
+   85
+  ],
+  "tree": true
+ },
+ "rainbow_eucalyptus_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.6,
+   1
+  ],
+  "temperature": [
+   60,
+   95
+  ],
+  "tree": true
+ },
+ "red_birch_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.3,
+   0.9
+  ],
+  "temperature": [
+   28,
+   80
+  ],
+  "tree": true
+ },
+ "red_glowcane": {
+  "hook": "randomTick",
+  "humidity": [
+   0.35,
+   0.75
+  ],
+  "item": "biomeswevegone:red_glowcane_shoot",
+  "temperature": [
+   55,
+   85
+  ],
+  "tree": false
+ },
+ "red_maple_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.27,
+   0.87
+  ],
+  "temperature": [
+   31,
+   85
+  ],
+  "tree": true
+ },
+ "red_oak_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.25,
+   0.9
+  ],
+  "temperature": [
+   25,
+   80
+  ],
+  "tree": true
+ },
+ "red_spruce_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.05,
+   0.6
+  ],
+  "temperature": [
+   35,
+   85
+  ],
+  "tree": true
+ },
+ "redwood_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.6,
+   1
+  ],
+  "temperature": [
+   45,
+   82
+  ],
+  "tree": true
+ },
+ "silver_maple_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.27,
+   0.87
+  ],
+  "temperature": [
+   31,
+   85
+  ],
+  "tree": true
+ },
+ "skyris_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.5,
+   1
+  ],
+  "temperature": [
+   28,
+   68
+  ],
+  "tree": true
+ },
+ "soul_fruit": {
+  "hook": "randomTick",
+  "humidity": [
+   0.65,
+   1
+  ],
+  "temperature": [
+   50,
+   82
+  ],
+  "tree": false
+ },
+ "spirit_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.6,
+   1
+  ],
+  "temperature": [
+   45,
+   80
+  ],
+  "tree": true
+ },
+ "white_allium_flower_bush": {
+  "hook": "randomTick",
+  "humidity": [
+   0.2,
+   0.7
+  ],
+  "temperature": [
+   45,
+   85
+  ],
+  "tree": true
+ },
+ "white_mangrove_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.6,
+   1
+  ],
+  "temperature": [
+   55,
+   92
+  ],
+  "tree": true
+ },
+ "white_puffball": {
+  "hook": "randomTick",
+  "humidity": [
+   0.45,
+   1
+  ],
+  "item": "biomeswevegone:white_puffball_spores",
+  "temperature": [
+   45,
+   82
+  ],
+  "tree": false
+ },
+ "white_sakura_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.4,
+   0.95
+  ],
+  "temperature": [
+   35,
+   80
+  ],
+  "tree": true
+ },
+ "willow_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.6,
+   1
+  ],
+  "temperature": [
+   45,
+   85
+  ],
+  "tree": true
+ },
+ "witch_hazel_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.5,
+   1
+  ],
+  "temperature": [
+   25,
+   70
+  ],
+  "tree": true
+ },
+ "yellow_birch_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.35,
+   1
+  ],
+  "temperature": [
+   20,
+   75
+  ],
+  "tree": true
+ },
+ "yellow_glowcane": {
+  "hook": "randomTick",
+  "humidity": [
+   0.35,
+   0.75
+  ],
+  "item": "biomeswevegone:yellow_glowcane_shoot",
+  "temperature": [
+   55,
+   85
+  ],
+  "tree": false
+ },
+ "yellow_sakura_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.4,
+   0.95
+  ],
+  "temperature": [
+   35,
+   80
+  ],
+  "tree": true
+ },
+ "yellow_spruce_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.25,
+   0.9
+  ],
+  "temperature": [
+   15,
+   70
+  ],
+  "tree": true
+ },
+ "yucca_fruit": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "temperature": [
+   75,
+   130
+  ],
+  "tree": false
+ },
+ "yucca_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "temperature": [
+   75,
+   130
+  ],
+  "tree": true
+ },
+ "zelkova_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0.45,
+   1
+  ],
+  "temperature": [
+   28,
+   75
+  ],
+  "tree": true
+ }
+}

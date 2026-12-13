@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "com.worldtraveler.cropclimates"
-version = "1.2.0"
+version = "1.2.1"
 
 base {
     archivesName = "crop_climates"
@@ -107,4 +107,13 @@ sourceSets.test {
 
 tasks.test {
     useJUnitPlatform()
+}
+
+// neoforge.mods.toml takes the mod's version from ${file.jarVersion}, which
+// reads Implementation-Version from the jar manifest - without it the mods
+// list shows "0.0NONE".
+tasks.jar {
+    manifest {
+        attributes("Implementation-Version" to project.version)
+    }
 }

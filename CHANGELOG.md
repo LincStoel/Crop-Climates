@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.2.1 - 2026-12-12
+
+### Added
+
+- **New plants:** Oh The Biomes We've Gone (crops, berries, glowcane, cattails, aloe, tree fruit and every sapling) and Nether Descent (berries, sythian stalks, vines, roots, fungi and the arisian sapling).
+
+### Changed
+
+- Nether wart now grows best at 95-175°F (was 105-190), and weeping and twisting vines at 95-150°F (was 120-200). The vines' old band centred on 160°F, hotter than any Nether biome, so they grew slowly in their own forests; and nether wart and the vines withered in soul sand valleys.
+
+### Fixed
+
+- The mods list now shows Crop Climates' real version instead of `0.0NONE`.
+
 ## 1.2.0 - 2026-12-08
 
 ### Added

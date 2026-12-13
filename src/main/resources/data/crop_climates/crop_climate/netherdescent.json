@@ -1,0 +1,147 @@
+{
+ "arisian_sapling": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "nether": true,
+  "temperature": [
+   100,
+   140
+  ],
+  "tree": true
+ },
+ "arisian_tangle_roots": {
+  "hook": "CropGrowEvent",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "nether": true,
+  "temperature": [
+   100,
+   140
+  ],
+  "tree": false
+ },
+ "crimson_berry_bush": {
+  "hook": "CropGrowEvent",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "netherdescent:crimson_berries",
+  "nether": true,
+  "temperature": [
+   110,
+   145
+  ],
+  "tree": false
+ },
+ "embur_gel_vines": {
+  "hook": "CropGrowEvent",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "nether": true,
+  "temperature": [
+   115,
+   155
+  ],
+  "tree": false
+ },
+ "embur_wart": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "nether": true,
+  "temperature": [
+   115,
+   155
+  ],
+  "tree": true
+ },
+ "hanging_sythian_roots": {
+  "hook": "CropGrowEvent",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "nether": true,
+  "temperature": [
+   115,
+   150
+  ],
+  "tree": false
+ },
+ "sythian_fungus": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "nether": true,
+  "temperature": [
+   115,
+   150
+  ],
+  "tree": true
+ },
+ "sythian_shoot": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "item": "netherdescent:sythian_stalk",
+  "nether": true,
+  "temperature": [
+   115,
+   150
+  ],
+  "tree": false
+ },
+ "sythian_stalk": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "nether": true,
+  "temperature": [
+   115,
+   150
+  ],
+  "tree": false
+ },
+ "wailing_fungus": {
+  "hook": "randomTick",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "nether": true,
+  "temperature": [
+   95,
+   135
+  ],
+  "tree": true
+ },
+ "wailing_vines": {
+  "hook": "CropGrowEvent",
+  "humidity": [
+   0,
+   0.3
+  ],
+  "nether": true,
+  "temperature": [
+   95,
+   135
+  ],
+  "tree": false
+ }
+}

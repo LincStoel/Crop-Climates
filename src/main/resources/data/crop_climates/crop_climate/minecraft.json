@@ -243,8 +243,8 @@
   "item": "minecraft:nether_wart",
   "nether": true,
   "temperature": [
-   105,
-   190
+   95,
+   175
   ],
   "tree": false
  },
@@ -361,8 +361,8 @@
   "item": "minecraft:twisting_vines",
   "nether": true,
   "temperature": [
-   120,
-   200
+   95,
+   150
   ],
   "tree": false
  },
@@ -375,8 +375,8 @@
   "item": "minecraft:weeping_vines",
   "nether": true,
   "temperature": [
-   120,
-   200
+   95,
+   150
   ],
   "tree": false
  },
